@@ -112,27 +112,27 @@ def run_worker(
     """Runs until `stop`. With `leave_when_idle`, it also returns that many seconds after its last job, for a caller
     that starts a new process to give the models' memory back."""
     log.info("worker_started")
-    _housekeeping(database, settings)
-    last_housekeeping = time.monotonic()
+    last_housekeeping = float("-inf")  # so the first turn does the housekeeping
     last_job: float | None = None
     while not stop.is_set():
-        _touch_heartbeat(settings)
+        # Nothing restarts this thread, so no single failure (a busy database, a full disk) may end it: queued
+        # jobs would wait until the whole app restarted.
         try:
+            _touch_heartbeat(settings)
+            if time.monotonic() - last_housekeeping > HOUSEKEEPING_SECONDS:
+                last_housekeeping = time.monotonic()
+                _housekeeping(database, settings)
             job = claim(database)
+            if job is not None:
+                execute_with_heartbeat(database, settings, job)
+                last_job = time.monotonic()
+            elif leave_when_idle is not None and last_job is not None and time.monotonic() - last_job > leave_when_idle:
+                break
+            else:
+                stop.wait(settings.worker_poll_seconds)
         except Exception:
-            log.exception("claim_failed")
+            log.exception("worker_loop_failed")
             stop.wait(settings.worker_poll_seconds * 4)
-            continue
-        if job is not None:
-            execute_with_heartbeat(database, settings, job)
-            last_job = time.monotonic()
-        elif leave_when_idle is not None and last_job is not None and time.monotonic() - last_job > leave_when_idle:
-            break
-        else:
-            stop.wait(settings.worker_poll_seconds)
-        if time.monotonic() - last_housekeeping > HOUSEKEEPING_SECONDS:
-            _housekeeping(database, settings)
-            last_housekeeping = time.monotonic()
     log.info("worker_stopped")
 
 
