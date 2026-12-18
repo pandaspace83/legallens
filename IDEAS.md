@@ -1,6 +1,6 @@
 # LegalLens: Ideas
 
-> **Status:** Ideas closed, BRD v0.1 drafted · **Last updated:** 2026-10-05
+> **Status:** Ideas closed, BRD v0.1 drafted · **Last updated:** 2026-12-18
 >
 > Every idea is now in one of four buckets, with an ID that never changes. The requirements themselves are
 > in the BRD, which cites these IDs:
@@ -535,6 +535,26 @@ The answers to AS-0 in `APPSTORE_TODO.md`.
   Face ID screen drawn over the app, which guards the view but leaves the token readable. The idle lock (DEC-54) is
   unchanged: it ends the server session, so it still needs the password and code. Decided 2026-11-11.
 
+### 2.15 Desktop mode, 2026-12-18
+
+Agreed as direction; none of it is built yet. The build plan comes first, as a `*_TODO.md`.
+
+- **DEC-108 One codebase, with a mode switch.** *(accepted 2026-12-18)* The local desktop version, the iPhone app and
+  the cloud version stay in this repository and share one backend and one frontend. A setting chooses the mode, and
+  with desktop mode off the app behaves as it does today. Chosen over a separate LegalLens-Local copy, where every fix
+  would have to be made twice. Decided 2026-12-18.
+- **DEC-109 Desktop mode is a Mac app in its own window.** *(accepted 2026-12-18)* It opens like any other Mac app
+  rather than in a browser tab, and it answers only on the Mac it runs on; nothing else on the network can reach it.
+  It may be installed on another Mac, which then keeps its own folder, database and keys. Windows is out of scope.
+  Decided 2026-12-18.
+- **DEC-110 Desktop mode reads documents from one folder only.** *(accepted 2026-12-18)* The lawyer puts files in one
+  chosen folder and LegalLens takes in documents from there and nowhere else, so desktop mode has no upload button. The
+  rest of the app works as it does today, including the malware scan and the file checks on every document (DEC-59).
+  The app still keeps its own database, models and settings in its app-data folder. Decided 2026-12-18.
+- **DEC-111 Search stays on local models in desktop mode.** *(accepted 2026-12-18)* Embeddings (bge-m3) and reranking
+  (bge-reranker-v2-m3) keep running on the Mac, as DEC-08 and DEC-94 already say. What Claude is used for is OPEN-04.
+  Decided 2026-12-18.
+
 ---
 
 ## 3. Suggested (SUG)
@@ -586,6 +606,17 @@ The answers to AS-0 in `APPSTORE_TODO.md`.
   litigation, with state rules configurable (DEC-19). *(Old §13 Q2.)*
 - **OPEN-03 Citation style:** Should Bluebook formatting come in V1.x, and do the user's state courts require their
   own citation style? It is out of the MVP either way (DEC-12). *(Old §13 Q6, second half.)*
+- **OPEN-04 May text from a document reach Claude in desktop mode?** *(raised 2026-12-18)* The owner's intent is that
+  documents are read, split and indexed on the Mac and are not sent to Claude. The index only finds passages; a model
+  still has to read them to write an answer. With Claude on today (DEC-94), Ask sends the question, recent chat and up
+  to 8 passages, and Summarize sends a document of up to 16,000 characters whole. The choices:
+  - *(a) Document text stays on the Mac:* a local model writes answers, summaries and drafts, and Claude gets only
+    general questions, with no passages attached. General questions would relax DEC-06 (Ask answers only from uploaded
+    documents), and those answers would need a clear "not from your documents" label.
+  - *(b) Claude writes from the passages,* as it does today: faster, but excerpts leave the Mac, so DEC-95 (public or
+    synthetic documents only) applies to everything in the folder.
+
+  Working assumption until decided: no document text goes to Claude in desktop mode.
 
 ---
 
