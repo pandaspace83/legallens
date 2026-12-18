@@ -1,5 +1,5 @@
 # Build stage: install the locked dependencies and build the app against the real backend (VITE_API=http).
-FROM node:22.14-alpine3.21 AS build
+FROM node:25.2-alpine3.21 AS build
 WORKDIR /app
 
 # Dependency files first, so this layer is cached until package-lock.json changes.
