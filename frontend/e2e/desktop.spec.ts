@@ -39,3 +39,57 @@ test('add a document from the folder, then delete it and keep the original', asy
   await page.screenshot({ path: 'test-results/desktop-add-narrow.png' })
   expect((await axe(page)).violations).toEqual([])
 })
+
+// General questions (DEC-112, DEC-115): agreed to once, announced in the prompt bar, and labeled in the chat.
+test('ask Claude a general question, and see that it is not from the documents', async ({
+  page,
+}) => {
+  await page.goto('/m/smith')
+  const panel = await devPanel(page)
+  await panel.getByRole('switch', { name: 'Desktop mode' }).click()
+  await panel.getByRole('button', { name: 'Close dev panel' }).click()
+
+  await page.getByRole('button', { name: 'Auto' }).click()
+  await expect(page.getByRole('menuitem', { name: /General/ })).toBeVisible()
+  await page.screenshot({ path: 'test-results/general-menu.png' })
+  expect((await axe(page)).violations).toEqual([])
+  await page.getByRole('menuitem', { name: /General/ }).click()
+  const dialog = page.getByRole('dialog', { name: 'Ask Claude a general question' })
+  await expect(dialog.getByText('Stays on this Mac')).toBeVisible()
+  expect((await axe(page)).violations).toEqual([])
+  await page.screenshot({ path: 'test-results/general-agree.png' })
+  await dialog.getByRole('button', { name: 'Agree and use General' }).click()
+
+  const notice = page.getByText('This question is sent to Anthropic exactly as you typed it.')
+  await expect(notice).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Attach documents' })).toHaveCount(0)
+  expect((await axe(page)).violations).toEqual([])
+  await page.screenshot({ path: 'test-results/general-composer.png' })
+
+  await page.getByRole('textbox', { name: 'Ask Claude a general question' }).fill('Iowa limit?')
+  await page.keyboard.press('Enter')
+  const answer = page.getByRole('article', { name: 'Answer' })
+  await expect(
+    answer.getByText('General answer from Claude, not from your documents'),
+  ).toBeVisible()
+  await expect(answer.getByText('Look these up before you rely on them:')).toBeVisible({
+    timeout: 20_000,
+  })
+  await expect(page.getByText('General question for Claude')).toBeVisible()
+  expect((await axe(page)).violations).toEqual([])
+  await page.screenshot({ path: 'test-results/general-answer.png' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.screenshot({ path: 'test-results/general-answer-narrow.png' })
+  expect((await axe(page)).violations).toEqual([])
+  await page.setViewportSize({ width: 1440, height: 900 })
+
+  await page.getByRole('button', { name: 'Documents stay local' }).click()
+  await expect(page.getByText('Your documents stay on this Mac')).toBeVisible()
+  await page.screenshot({ path: 'test-results/general-badge.png' })
+  await page.getByRole('link', { name: /Where your data goes/ }).click()
+  await expect(
+    page.getByRole('heading', { name: 'Sent to Anthropic when you use General mode' }),
+  ).toBeVisible()
+  expect((await axe(page)).violations).toEqual([])
+  await page.screenshot({ path: 'test-results/general-data.png', fullPage: true })
+})

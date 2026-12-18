@@ -41,6 +41,7 @@ export function toUser(
     session?: Wire['SessionInfo']
     app?: Wire['AppInfo']
     ai_consent?: Wire['AiConsentState']
+    general_questions?: Wire['GeneralQuestionsState']
   } = {},
 ): User {
   const words = wire.name.trim().split(/\s+/).filter(Boolean)
@@ -58,6 +59,7 @@ export function toUser(
     appMode: extra.app?.app_mode,
     aiConsentRequired: extra.ai_consent?.required,
     aiConsentVersion: extra.ai_consent?.version,
+    generalQuestions: extra.general_questions,
   }
 }
 
@@ -171,6 +173,9 @@ export function toMessage(wire: Wire['MessageOut']): Message {
     citations: wire.citations?.length ? wire.citations.map(toCitation) : undefined,
     searched: toSearched(wire.searched),
     stopped: wire.status === 'cancelled' || undefined,
+    general: wire.mode === 'general' || undefined,
+    uncheckedLaw: wire.unchecked_law?.length ? wire.unchecked_law : undefined,
+    failed: wire.status === 'failed' || undefined,
     job:
       job?.kind === 'summarize'
         ? { kind: 'summarize', summaryId: job.entity_id }

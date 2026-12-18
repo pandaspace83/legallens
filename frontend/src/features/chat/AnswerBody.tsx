@@ -68,14 +68,17 @@ export function AnswerBody({
   citations,
   streaming,
   size = 'answer',
+  citable = true,
 }: {
   text: string
   citations: Citation[]
   streaming?: boolean
   /** 'compact' for side panels such as a summary. */
   size?: 'answer' | 'compact'
+  /** False for a general answer: it has no sources, so a "[1]" in it is plain text and never looks like one. */
+  citable?: boolean
 }) {
-  const blocks = parseAnswer(text)
+  const blocks = parseAnswer(text, citable)
   const last = blocks.length - 1
 
   return (

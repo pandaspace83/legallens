@@ -537,7 +537,7 @@ The answers to AS-0 in `APPSTORE_TODO.md`.
 
 ### 2.15 Desktop mode, 2026-12-18
 
-Agreed as direction; none of it is built yet. The build plan comes first, as a `*_TODO.md`.
+The build plan and what is done so far are in [DESKTOP_TODO.md](DESKTOP_TODO.md).
 
 - **DEC-108 One codebase, with a mode switch.** *(accepted 2026-12-18)* The local desktop version, the iPhone app and
   the cloud version stay in this repository and share one backend and one frontend. A setting chooses the mode, and
@@ -570,7 +570,8 @@ Agreed as direction; none of it is built yet. The build plan comes first, as a `
   lawyer picks the files, the matter and which side each came from (DEC-59). Nothing is taken in automatically.
   Decided 2026-12-18.
 - **DEC-115 General questions are their own mode.** *(accepted 2026-12-18)* The lawyer picks *General* in the prompt
-  bar. *Auto* never routes to Claude. Decided 2026-12-18.
+  bar. *Auto* never routes to Claude. Decided 2026-12-18. *As built (DT-3):* the agreement of DEC-105 has its own
+  wording here, asked before the first general question instead of before using the app, since nothing else is sent.
 - **DEC-116 The standard practices from PO Dashboard apply here.** *(accepted 2026-12-18)* CI checks the lock file,
   Actions are pinned by commit, Dependabot proposes updates, zizmor and OSV-Scanner run on every change and weekly, and a
   guard keeps documents, data and keys out of the repository. A known vulnerability fails the scan unless it is recorded

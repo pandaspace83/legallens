@@ -6,6 +6,7 @@ import { useAcceptAiConsent, useMe, useSignOut } from '@/api/queries/auth'
 import { Logo } from '@/components/common/Logo'
 import { Button } from '@/components/ui/Button'
 import { Checkbox } from '@/components/ui/Checkbox'
+import { ANTHROPIC_RETENTION } from '@/lib/copy'
 import { errorText } from '@/lib/errors'
 
 // Asked once per account, before anything is sent to the AI company (AS-3.5, App Store guideline 5.1.2). It covers
@@ -14,11 +15,11 @@ import { errorText } from '@/lib/errors'
 const SENT = [
   'The questions you ask, and the passages of your documents that LegalLens picks to answer them.',
   'For a summary or a draft, the text of the document being worked on.',
-  'Under its commercial terms, Anthropic does not train its models on this text and deletes it within 30 days. Text its safety systems flag may be kept for up to 2 years.',
+  ANTHROPIC_RETENTION,
 ]
 
-// Checked against Anthropic's privacy articles and Commercial Terms on 2026-11-07. Change this wording (and bump
-// CURRENT_VERSION in services/ai_consent.py) if a zero-data-retention agreement is approved.
+// Change this wording (and bump CURRENT_VERSION in services/ai_consent.py) if a zero-data-retention agreement is
+// approved.
 const KEPT = [
   'Your uploaded files, the database and the search index stay in LegalLens’s own storage. Files are not uploaded to Anthropic.',
   'LegalLens does not use your text to train any model, and has no analytics, advertising or tracking.',

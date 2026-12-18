@@ -107,6 +107,14 @@ describe('messages and streams', () => {
     expect(answer.stopped).toBeUndefined()
   })
 
+  it('marks a general answer, the law it names, and one that failed (DT-3.4)', () => {
+    const [stored] = as<Wire['Page_MessageOut_']>(messages).items
+    const general = { ...stored!, mode: 'general' as const, unchecked_law: ['Iowa Code § 614.1'] }
+    expect(toMessage(general)).toMatchObject({ general: true, uncheckedLaw: ['Iowa Code § 614.1'] })
+    expect(toMessage({ ...general, status: 'failed' }).failed).toBe(true)
+    expect(toMessage({ ...stored!, mode: 'ask' }).general).toBeUndefined()
+  })
+
   it('maps every event of a recorded run, ending in done', () => {
     const events = messagesOf(runStream).map((m) => toRunEvent(m.event, JSON.parse(m.data)))
     expect(events.every((e) => e !== null)).toBe(true)

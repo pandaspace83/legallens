@@ -16,7 +16,7 @@ export type RunEvent =
   | { type: 'run.started'; runId: ID; messageId: ID }
   | {
       type: 'intent'
-      intent: 'ask' | 'summarize' | 'draft' | 'refine_draft' | 'clarify'
+      intent: 'ask' | 'summarize' | 'draft' | 'refine_draft' | 'clarify' | 'general'
       confidence: number
     }
   | { type: 'scope'; searching: string }

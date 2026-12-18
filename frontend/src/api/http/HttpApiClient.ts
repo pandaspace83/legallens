@@ -43,6 +43,14 @@ import { useSession } from '@/stores/session'
 // backend/openapi.json (INT-0.4); mappers.ts turns them into the view types the screens use.
 type Wire = components['schemas']
 
+const userFrom = (me: Wire['Me']) =>
+  toUser(me.user, {
+    session: me.session,
+    app: me.app,
+    ai_consent: me.ai_consent,
+    general_questions: me.general_questions,
+  })
+
 const wireScope = (scope: Scope): Wire['Scope'] =>
   scope.kind === 'document'
     ? { kind: 'documents', document_ids: [scope.documentId] }
@@ -162,25 +170,25 @@ export function createHttpApiClient(): ApiClient {
     },
     async verifyMfa(code) {
       const me = await request<Wire['Me']>('/auth/mfa/verify', { method: 'POST', body: { code } })
-      return toUser(me.user, { session: me.session, app: me.app, ai_consent: me.ai_consent })
+      return userFrom(me)
     },
     async getMe() {
       const me = await request<Wire['Me']>('/auth/me')
-      return toUser(me.user, { session: me.session, app: me.app, ai_consent: me.ai_consent })
+      return userFrom(me)
     },
     async updateLicensingStates(states) {
       const me = await request<Wire['Me']>('/auth/me', {
         method: 'PATCH',
         body: { licensing_states: states },
       })
-      return toUser(me.user, { session: me.session, app: me.app, ai_consent: me.ai_consent })
+      return userFrom(me)
     },
     async acceptAiConsent(version) {
       const me = await request<Wire['Me']>('/auth/ai-consent', {
         method: 'POST',
         body: { version },
       })
-      return toUser(me.user, { session: me.session, app: me.app, ai_consent: me.ai_consent })
+      return userFrom(me)
     },
     async signOut() {
       try {

@@ -1,4 +1,4 @@
-import { AlertTriangle } from 'lucide-react'
+import { AlertTriangle, Globe } from 'lucide-react'
 import { useParams } from 'react-router'
 import type { RunStep } from '@/api/events'
 import type { AnswerState, Citation, ID, JobRef, SearchedInfo } from '@/api/types'
@@ -14,6 +14,9 @@ import { OutsideLawNotice } from '@/features/chat/OutsideLawNotice'
 import { SearchedDetails, SearchedRoot, SearchedToggle } from '@/features/chat/SearchedDisclosure'
 import { SourcesList } from '@/features/chat/SourcesList'
 import { StatusSteps } from '@/features/chat/StatusSteps'
+import { UncheckedLawNotice } from '@/features/chat/UncheckedLawNotice'
+import { Badge } from '@/components/ui/Badge'
+import { COPY } from '@/lib/copy'
 
 // One answer: live steps, streamed serif text, citations, answer state, sources and actions (FE-4.5).
 export interface AnswerView {
@@ -32,6 +35,9 @@ export interface AnswerView {
   step?: RunStep
   stepsDone?: RunStep[]
   scopeLabel?: string
+  /** From Claude, not the documents: labeled, with no sources and no "Ask again" (DT-3.4). */
+  general?: boolean
+  uncheckedLaw?: string[]
 }
 
 export function AssistantMessage({ answer }: { answer: AnswerView }) {
@@ -43,11 +49,17 @@ export function AssistantMessage({ answer }: { answer: AnswerView }) {
 
   return (
     <article aria-label="Answer" className="group/answer animate-rise-in">
-      <div className="mb-3 flex h-6 items-center gap-2.5">
-        <LogoMark className="size-6" />
+      <div className="mb-3 flex min-h-6 flex-wrap items-center gap-2.5">
+        {answer.general && !answer.error ? (
+          <Badge tone="warning" className="h-auto min-h-6 max-w-full py-0.5 whitespace-normal">
+            <Globe aria-hidden /> {COPY.generalAnswer}
+          </Badge>
+        ) : (
+          <LogoMark className="size-6" />
+        )}
         {settled ? (
           <AnswerStateBadge state={answer.state} stopped={answer.stopped} />
-        ) : (
+        ) : answer.general ? null : (
           <span className="text-[13px] font-medium text-fg-muted">LegalLens</span>
         )}
       </div>
@@ -70,14 +82,15 @@ export function AssistantMessage({ answer }: { answer: AnswerView }) {
             text={answer.text}
             citations={answer.citations}
             streaming={answer.streaming && answer.step === 'generating'}
+            citable={!answer.general}
           />
         </div>
       ) : null}
 
       {answer.error ? (
         <p role="alert" className="mt-3 flex items-center gap-2 text-[13.5px] text-danger">
-          <AlertTriangle className="size-4" aria-hidden /> The answer couldn’t be completed. Try
-          asking again.
+          <AlertTriangle className="size-4 shrink-0" aria-hidden />
+          {answer.general ? answer.error : 'The answer couldn’t be completed. Try asking again.'}
         </p>
       ) : null}
 
@@ -86,7 +99,13 @@ export function AssistantMessage({ answer }: { answer: AnswerView }) {
 
       {settled && answer.outsideLaw ? <OutsideLawNotice /> : null}
       {settled && answer.citations.length ? <SourcesList citations={answer.citations} /> : null}
-      {settled && !answer.error && !answer.job && answer.text ? <CheckOutputNote /> : null}
+      {settled && !answer.error && !answer.job && answer.text ? (
+        answer.general ? (
+          <UncheckedLawNotice law={answer.uncheckedLaw} />
+        ) : (
+          <CheckOutputNote />
+        )
+      ) : null}
 
       {settled && !answer.error && !answer.job ? (
         <SearchedRoot className="mt-3">
@@ -96,7 +115,9 @@ export function AssistantMessage({ answer }: { answer: AnswerView }) {
               text={answer.text}
               citations={answer.citations}
               messageId={answer.messageId}
-              onRetry={question ? () => ask(question) : undefined}
+              general={answer.general}
+              // Asking again goes to the local model, which would not be asking this again.
+              onRetry={question && !answer.general ? () => ask(question) : undefined}
             />
             {answer.searched ? <SearchedToggle /> : null}
           </div>
