@@ -1,8 +1,8 @@
 # LegalLens desktop mode: step by step
 
-> **Status:** Draft 2026-12-18, waiting for a go-ahead on DT-0. Nothing here is built yet.
+> **Status:** Approved 2026-12-18. DT-0 done; DT-1.1 to DT-1.3 done; DT-1.4 is next (Opus).
 > IDs: `DT-<phase>.<n>`. Decisions: DEC-108 (one codebase, a mode switch), DEC-109 (Mac app, own window), DEC-110 (one
-> document folder), DEC-111 (local search models), DEC-112 (document text stays on the Mac) in [IDEAS.md](IDEAS.md).
+> document folder), DEC-111 (local search models), DEC-112 (document text stays on the Mac), DEC-113 to DEC-115 (the DT-0 choices) in [IDEAS.md](IDEAS.md).
 
 ## What it is
 
@@ -27,25 +27,27 @@ code, with desktop mode off.
 
 ## DT-0: Confirm the choices (nothing is built)
 
-- [ ] **DT-0.1 The window: `pywebview`.** One new Python dependency (BSD license) that shows the existing app in a
+- [x] **DT-0.1 The window: `pywebview`.** One new Python dependency (BSD license) that shows the existing app in a
       native Mac window. Chosen over Electron or Tauri, which add a second toolchain, and over a Swift shell, which
       would have to start and stop the Python backend itself.
-- [ ] **DT-0.2 The folder: `~/LegalLens Documents`,** changeable in Settings. Desktop, Documents and iCloud folders are
+- [x] **DT-0.2 The folder: `~/LegalLens Documents`,** changeable in Settings. Desktop, Documents and iCloud folders are
       refused, because they can sync to a cloud drive (the same rule as the database, DEC-08).
-- [ ] **DT-0.3 Adding is a choice, not automatic.** The app lists what is in the folder; the lawyer picks files, the
+- [x] **DT-0.3 Adding is a choice, not automatic.** The app lists what is in the folder; the lawyer picks files, the
       matter, and whether each came from the client or the other side (DEC-59). Automatic intake would have to guess both.
-- [ ] **DT-0.4 General questions are a separate mode, never automatic.** The lawyer picks *General* in the prompt bar.
+- [x] **DT-0.4 General questions are a separate mode, never automatic.** The lawyer picks *General* in the prompt bar.
       *Auto* never routes to Claude, so a question about a document can't reach it by mistake.
-- [ ] **DT-0.5 Two model downloads, about 6.7 GB.** Ask uses `qwen2.5:7b-instruct` (about 4.7 GB) and
+- [x] **DT-0.5 Two model downloads, about 6.7 GB.** Ask uses `qwen2.5:7b-instruct` (about 4.7 GB) and
       `llama3.2:3b` (about 2 GB). Neither is on this Mac now; only the 14B is.
 
 ## DT-1: The switch
 
-- [ ] **DT-1.1 Tag `main`** before any change, so there is a fixed point to return to.
-- [ ] **DT-1.2 `LEGALLENS_APP_MODE` = `web` (default) or `desktop`.** The frontend learns the mode from `/me`. *Check:*
+- [x] **DT-1.1 Tag `main`** before any change, so there is a fixed point to return to.
+      *Done: tag `pre-desktop-mode`.*
+- [x] **DT-1.2 `LEGALLENS_APP_MODE` = `web` (default) or `desktop`.** The frontend learns the mode from `/me`. *Check:*
       the full fast suite passes with no test edited.
-- [ ] **DT-1.3 Desktop mode keeps its own data folder,** so today's database is untouched. It reuses the search models
+- [x] **DT-1.3 Desktop mode keeps its own data folder,** so today's database is untouched. It reuses the search models
       already downloaded (4.9 GB).
+      *Done: the folder is `LegalLens-desktop`. The Claude spend ledger is shared too, so the $5 stays one total.*
 - [ ] **DT-1.4 Unsafe settings stop the app from starting** in desktop mode: an address other than 127.0.0.1,
       `llm_provider=claude` (which would send passages), cross-origin access, or dev sign-in. *Check:* one test each.
 

@@ -867,6 +867,11 @@ export interface components {
         };
         /** AppInfo */
         AppInfo: {
+            /**
+             * App Mode
+             * @enum {string}
+             */
+            app_mode: "web" | "desktop";
             /** Converter */
             converter: string;
             /** Embedder */

@@ -37,6 +37,7 @@ def app_info(settings: Settings) -> AppInfo:
         converter=settings.converter,
         scanner=settings.scanner,
         llm_provider=settings.llm_provider,
+        app_mode=settings.app_mode,
         model_id="stub-orchestrator" if settings.orchestrator == "stub" else None,
         prompt_version="stub-0" if settings.orchestrator == "stub" else None,
     )

@@ -6,7 +6,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import Field, PrivateAttr, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="LEGALLENS_", env_file=".env", extra="ignore")
 
     env: Literal["dev", "test", "prod"] = "dev"
+    # Which app this is (DEC-108). "web" is the browser, iPhone and cloud app; "desktop" is the Mac app (DEC-109).
+    app_mode: Literal["web", "desktop"] = "web"
     data_dir: Path = Field(default_factory=default_data_dir)
     host: str = "127.0.0.1"
     port: int = 8000
@@ -123,6 +125,22 @@ class Settings(BaseSettings):
     job_max_attempts: int = 3
     job_stale_seconds: int = 120
 
+    # The web app's data folder, when desktop mode has one of its own.
+    _shared_dir: Path | None = PrivateAttr(default=None)
+
+    @model_validator(mode="after")
+    def _desktop_folders(self) -> "Settings":
+        """Desktop mode keeps its own database and files, so the web app's data is never touched. The downloaded
+        models are reused (several GB), and so is the Claude spend ledger: the cap (DEC-96) is one total, and a
+        second ledger would start it again from zero. An explicit data folder is used as given."""
+        if self.app_mode == "desktop" and "data_dir" not in self.model_fields_set:
+            shared = self.data_dir
+            self._shared_dir = shared
+            self.data_dir = shared.with_name(f"{shared.name}-desktop")
+            self.models_dir = self.models_dir or shared / "models" / "hf"
+            self.docling_artifacts = self.docling_artifacts or shared / "models" / "docling"
+        return self
+
     @property
     def frontend_path(self) -> Path | None:
         folder = self.frontend_dir or Path(__file__).resolve().parents[3] / "frontend" / "dist"
@@ -135,7 +153,7 @@ class Settings(BaseSettings):
     @property
     def spend_ledger_path(self) -> Path:
         """Apart from the main database on purpose: `db reset` must not reset the spend total."""
-        return self.data_dir / "claude_spend.db"
+        return (self._shared_dir or self.data_dir) / "claude_spend.db"
 
     @property
     def files_dir(self) -> Path:
@@ -176,6 +194,7 @@ class Settings(BaseSettings):
     def ensure_dirs(self) -> None:
         for path in (self.data_dir, self.files_dir, self.quarantine_dir, self.exports_dir, self.tmp_dir):
             path.mkdir(parents=True, exist_ok=True)
+        self.spend_ledger_path.parent.mkdir(parents=True, exist_ok=True)
         if os.name == "posix":
             self.data_dir.chmod(0o700)  # client data: owner only
 
