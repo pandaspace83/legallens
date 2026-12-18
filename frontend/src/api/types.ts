@@ -22,6 +22,8 @@ export interface User {
   aiConsentRequired?: boolean
   /** The wording version the agreement is for; sent back when agreeing (AS-3.5). */
   aiConsentVersion?: string
+  /** Whether General mode can be used: the desktop app with an API key, once this lawyer agreed (DEC-115). */
+  generalQuestions?: { available: boolean; agreed: boolean }
 }
 
 /** The desktop app's one document folder (DEC-110): what can be added from it. */
@@ -109,6 +111,12 @@ export interface Message {
   searched?: SearchedInfo
   /** The lawyer pressed Stop before the answer finished. */
   stopped?: boolean
+  /** A general question to Claude, or its answer: not from the documents, and never a source for them (DEC-112). */
+  general?: boolean
+  /** Cases, statutes and rules a general answer names. Nothing has checked them. */
+  uncheckedLaw?: string[]
+  /** The answer could not be completed. */
+  failed?: boolean
   /** Set when the turn started a background job (a summary) instead of answering inline. */
   job?: JobRef
 }
@@ -185,7 +193,8 @@ export interface DocumentPage {
 }
 
 export type Scope = { kind: 'all' } | { kind: 'document'; documentId: ID }
-export type Mode = 'auto' | 'ask' | 'summarize' | 'draft'
+/** 'general' is one question to Claude, in the desktop app only (DEC-115). 'auto' never chooses it. */
+export type Mode = 'auto' | 'ask' | 'summarize' | 'draft' | 'general'
 
 // Summaries (DEC-40, DEC-41)
 export type SummaryTemplate = 'letter_demand' | 'pleading' | 'opinion'

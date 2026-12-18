@@ -12,6 +12,7 @@ dependencies = [
     "extract-msg>=0.56.1",
     "fastapi>=0.142.2",
     "httpx>=0.28.1",
+    "httpx2>=2.16.0",
     "numpy>=1.26",
     "pydantic>=2.13.5",
     "pydantic-settings>=2.15.0",

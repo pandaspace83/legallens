@@ -13,7 +13,7 @@ import { mockControls, registerMockActions, SimulatedOutage } from '@/api/mock/d
 import { delay } from '@/api/mock/latency'
 import { documentNamedIn, summaryFor } from '@/api/mock/summaryScripts'
 import { latency } from '@/api/mock/latency'
-import { streamAnswer, type PendingRun } from '@/api/mock/runStreamer'
+import { streamAnswer, streamGeneralAnswer, type PendingRun } from '@/api/mock/runStreamer'
 import { createSeed } from '@/api/mock/seed'
 import { largeData } from '@/api/mock/seed/largeData'
 import type {
@@ -29,6 +29,7 @@ import type {
   Summary,
   SummaryAudience,
   SummaryTemplate,
+  User,
 } from '@/api/types'
 import { computeChecks, exportBlockers } from '@/api/mock/draftChecks'
 import { draftToWordHtml, summaryToWordHtml, wordBlob } from '@/api/mock/exportWord'
@@ -297,6 +298,17 @@ export function createMockApiClient(): ApiClient {
     if (matter) matter.documentCount += bulk.documents.length
   }
 
+  let agreedToGeneral = false
+  const me = (): User =>
+    mockControls.get().desktopMode
+      ? {
+          ...db.user,
+          appMode: 'desktop',
+          aiConsentVersion: 'desktop-1',
+          generalQuestions: { available: true, agreed: agreedToGeneral },
+        }
+      : db.user
+
   const client: ApiClient = {
     kind: 'mock',
 
@@ -315,7 +327,7 @@ export function createMockApiClient(): ApiClient {
 
     async getMe() {
       await latency()
-      return mockControls.get().desktopMode ? { ...db.user, appMode: 'desktop' } : db.user
+      return me()
     },
 
     async updateLicensingStates(states) {
@@ -326,7 +338,8 @@ export function createMockApiClient(): ApiClient {
 
     async acceptAiConsent() {
       await latency(100, 200)
-      return db.user
+      agreedToGeneral = true
+      return me()
     },
 
     async signOut() {
@@ -441,7 +454,11 @@ export function createMockApiClient(): ApiClient {
 
     async sendMessage({ matterId, conversationId, content, scope, mode, summary, draft }) {
       await latency(120, 220)
-      if (mockControls.get().engineOffline) {
+      const general = mode === 'general'
+      if (general && !me().generalQuestions?.agreed) {
+        throw new Error('Read what is sent to Anthropic and agree before asking Claude.')
+      }
+      if (mockControls.get().engineOffline && !general) {
         throw new Error('The local AI engine isn’t running, so new questions are paused.')
       }
       const now = new Date().toISOString()
@@ -466,6 +483,7 @@ export function createMockApiClient(): ApiClient {
         role: 'user',
         content,
         createdAt: now,
+        general: general || undefined,
       })
 
       const runId = newId('run')
@@ -510,6 +528,7 @@ export function createMockApiClient(): ApiClient {
         conversationId: conversation.id,
         question: content,
         scopeLabel: scopeLabel(matterId, scope),
+        general,
       })
       return { conversationId: conversation.id, messageId, runId }
     },
@@ -581,7 +600,8 @@ export function createMockApiClient(): ApiClient {
         return
       }
 
-      await streamAnswer(run, onEvent, (message) => db.messages.push(message), signal)
+      const stream = run.general ? streamGeneralAnswer : streamAnswer
+      await stream(run, onEvent, (message) => db.messages.push(message), signal)
     },
 
     async listDocuments(matterId) {

@@ -6,6 +6,7 @@ from sqlalchemy import and_, delete, func, or_, select
 from sqlalchemy.orm import Session
 
 from legallens.db.models import Conversation, Document, Feedback, Matter, Message, MessageCitation
+from legallens.drafting import authorities
 from legallens.ids import new_id
 from legallens.schemas.chat import (
     CitationOut,
@@ -142,6 +143,13 @@ def citations_for(db: Session, message_ids: list[str]) -> dict[str, list[Citatio
     return out
 
 
+def unchecked_law(m: Message) -> list[str]:
+    """What law a general answer names, for the "not checked" note. The finder errs toward flagging."""
+    if m.mode != "general" or m.role != "assistant":
+        return []
+    return authorities.names(m.content)
+
+
 def message_out(m: Message, citations: list[CitationOut], feedback: str | None) -> MessageOut:
     return MessageOut(
         id=m.id,
@@ -156,6 +164,7 @@ def message_out(m: Message, citations: list[CitationOut], feedback: str | None) 
         scope_label=m.scope_label,
         citations=citations,
         searched=SearchedOut(**m.searched_json) if m.searched_json else None,
+        unchecked_law=unchecked_law(m),
         run_id=m.run_id,
         job_id=m.job_id,
         job=JobRefOut(**m.job_json) if m.job_json else None,

@@ -11,7 +11,7 @@ export type Block =
 
 const INLINE = /(\*\*[^*]+\*\*|\[\d+\])/g
 
-export function parseInline(text: string): Inline[] {
+export function parseInline(text: string, citable = true): Inline[] {
   return text
     .split(INLINE)
     .filter(Boolean)
@@ -19,13 +19,14 @@ export function parseInline(text: string): Inline[] {
       if (token.startsWith('**') && token.endsWith('**') && token.length > 4)
         return { kind: 'bold', text: token.slice(2, -2) }
       const cite = /^\[(\d+)\]$/.exec(token)
-      if (cite) return { kind: 'cite', n: Number(cite[1]) }
+      if (cite && citable) return { kind: 'cite', n: Number(cite[1]) }
       // A half-streamed "**" is hidden until its closing pair arrives.
       return { kind: 'text', text: token.replace(/\*\*/g, '') }
     })
 }
 
-export function parseAnswer(text: string): Block[] {
+export function parseAnswer(text: string, citable = true): Block[] {
+  const inline = (line: string) => parseInline(line, citable)
   return text
     .split(/\n{2,}/)
     .map((chunk) => chunk.trim())
@@ -33,10 +34,10 @@ export function parseAnswer(text: string): Block[] {
     .map((chunk): Block => {
       const lines = chunk.split('\n')
       if (lines.every((l) => /^\d+\.\s/.test(l)))
-        return { kind: 'ol', items: lines.map((l) => parseInline(l.replace(/^\d+\.\s/, ''))) }
+        return { kind: 'ol', items: lines.map((l) => inline(l.replace(/^\d+\.\s/, ''))) }
       if (lines.every((l) => /^[-•]\s/.test(l)))
-        return { kind: 'ul', items: lines.map((l) => parseInline(l.replace(/^[-•]\s/, ''))) }
-      return { kind: 'p', parts: parseInline(chunk) }
+        return { kind: 'ul', items: lines.map((l) => inline(l.replace(/^[-•]\s/, ''))) }
+      return { kind: 'p', parts: inline(chunk) }
     })
 }
 

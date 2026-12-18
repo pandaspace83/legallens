@@ -14,6 +14,9 @@ function fromMessage(m: Message, question?: string): AnswerView {
     outsideLaw: m.outsideLaw,
     searched: m.searched,
     stopped: m.stopped,
+    general: m.general,
+    uncheckedLaw: m.uncheckedLaw,
+    error: m.general && m.failed ? 'Claude didn’t answer this question.' : undefined,
     job: m.job,
     streaming: false,
   }
@@ -28,6 +31,7 @@ function fromLive(a: LiveAnswer, question?: string): AnswerView {
     state: a.state,
     outsideLaw: a.outsideLaw,
     searched: a.searched,
+    general: a.general,
     error: a.error,
     job: a.job,
     streaming: !a.finished,
@@ -47,19 +51,27 @@ function questionBefore(messages: Message[], i: number): string | undefined {
 }
 
 export function Thread({ messages, live }: { messages: Message[]; live?: LiveAnswer }) {
-  const showLive = live && !messages.some((m) => m.id === live.messageId)
+  // The server lists an answer from the start, empty until it is finished, so the live one takes its place.
+  const stored = live ? messages.filter((m) => m.id !== live.messageId) : messages
+  const rows = stored.map((m, i) =>
+    m.role === 'user' ? (
+      <UserMessage key={m.id} content={m.content} general={m.general} />
+    ) : (
+      <AssistantMessage key={m.id} answer={fromMessage(m, questionBefore(stored, i))} />
+    ),
+  )
+  // Same list and key as the saved answer that replaces it, so the page keeps the element, and with it the focus of
+  // someone who has already tabbed to a citation.
+  if (live)
+    rows.push(
+      <AssistantMessage
+        key={live.messageId ?? live.runId}
+        answer={fromLive(live, questionBefore(stored, stored.length))}
+      />,
+    )
   return (
     <div role="log" aria-label="Conversation" className="space-y-9">
-      {messages.map((m, i) =>
-        m.role === 'user' ? (
-          <UserMessage key={m.id} content={m.content} />
-        ) : (
-          <AssistantMessage key={m.id} answer={fromMessage(m, questionBefore(messages, i))} />
-        ),
-      )}
-      {showLive ? (
-        <AssistantMessage answer={fromLive(live, questionBefore(messages, messages.length))} />
-      ) : null}
+      {rows}
     </div>
   )
 }

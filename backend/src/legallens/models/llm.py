@@ -15,6 +15,7 @@ from typing import Any, Protocol
 
 import anthropic
 import httpx
+import httpx2
 
 from legallens.config import Settings
 from legallens.startup import UnsafeSettings, is_this_computer
@@ -30,6 +31,7 @@ class LLMResult:
     tokens_in: int
     tokens_out: int
     model: str
+    stop: str | None = None  # why Claude stopped ("end_turn", "max_tokens", "refusal"); None for a local model
 
 
 class ChatModel(Protocol):
@@ -183,7 +185,7 @@ class ClaudeChat:
         self.default_model = default_model
         self.timeout = timeout
         self.retries = retries
-        self._client = client  # tests only
+        self._client = client  # one set up by the caller (general.py), or a fake in tests
 
     def resolve_model(self, model: str) -> str:
         return model if model.startswith("claude-") else self.default_model
@@ -229,6 +231,7 @@ class ClaudeChat:
             tokens_in=int(message.usage.input_tokens),
             tokens_out=int(message.usage.output_tokens),
             model=args["model"],
+            stop=getattr(message, "stop_reason", None),
         )
 
     async def stream(
@@ -252,11 +255,14 @@ class ClaudeChat:
                 final = await stream.get_final_message()
         except anthropic.APIError as exc:
             raise self._failure(exc, args["model"]) from exc
+        except httpx2.HTTPError as exc:  # the connection dropped mid-answer: the SDK passes this on unwrapped
+            raise LLMError(f"{type(exc).__name__} streaming from model {args['model']}") from exc
         yield LLMResult(
             text="".join(parts),
             tokens_in=int(final.usage.input_tokens),
             tokens_out=int(final.usage.output_tokens),
             model=args["model"],
+            stop=getattr(final, "stop_reason", None),
         )
 
     async def ping(self) -> bool:
@@ -268,7 +274,7 @@ def get_llm(settings: Settings) -> ChatModel:
     if settings.llm_provider == "claude":
         if settings.app_mode == "desktop":  # also covers commands that never start the app, such as `jobs run`
             raise UnsafeSettings("Desktop mode never sends document text to Claude (DEC-112).")
-        from legallens.models.spend import GuardedChat, SpendGuard, SpendLedger  # spend imports this module
+        from legallens.models.spend import GuardedChat, guard_for  # spend imports this module
 
         key = settings.anthropic_api_key.get_secret_value() if settings.anthropic_api_key else None
         claude = ClaudeChat(
@@ -277,12 +283,7 @@ def get_llm(settings: Settings) -> ChatModel:
             timeout=settings.llm_timeout_seconds,
             retries=settings.llm_retries,
         )
-        guard = SpendGuard(
-            SpendLedger(settings.spend_ledger_path),
-            cap_usd=settings.claude_spend_cap_usd,
-            warn_ratio=settings.claude_spend_warn_ratio,
-        )
-        return GuardedChat(claude, guard)
+        return GuardedChat(claude, guard_for(settings))
     return OllamaChat(
         settings.llm_url,
         context_tokens=settings.llm_context_tokens,

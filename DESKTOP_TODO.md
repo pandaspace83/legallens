@@ -1,6 +1,6 @@
 # LegalLens desktop mode: step by step
 
-> **Status:** Approved 2026-12-18. DT-0, DT-1 and DT-2 done; DT-3 is next (Opus for DT-3.1 and DT-3.2).
+> **Status:** Approved 2026-12-18. DT-0 to DT-2 and DT-3.1 to DT-3.4 done. Next: DT-3.5, which needs a yes to its cost.
 > IDs: `DT-<phase>.<n>`. Decisions: DEC-108 (one codebase, a mode switch), DEC-109 (Mac app, own window), DEC-110 (one
 > document folder), DEC-111 (local search models), DEC-112 (document text stays on the Mac), DEC-113 to DEC-115 (the DT-0 choices) in [IDEAS.md](IDEAS.md).
 
@@ -79,16 +79,27 @@ elsewhere, but the process still has the Mac user's own permissions. An OS-level
 
 ## DT-3: General questions to Claude
 
-- [ ] **DT-3.1 A separate path that can't carry document text.** Its one function takes the typed question and nothing
+- [x] **DT-3.1 A separate path that can't carry document text.** Its one function takes the typed question and nothing
       else: no passages, history, file names or matter details. `get_llm` always returns the local model in desktop
       mode. The spend guard covers this path too.
-- [ ] **DT-3.2 The proof.** Put marker words in test documents, run every feature, record everything sent toward
+      *Done: `models/general.py`, `orchestrator/general.py`. The server refuses a general question in the web app, without
+      a key, or before the lawyer agrees. It goes straight to api.anthropic.com: a proxy, another address set on the Mac
+      or a redirect is ignored. Also fixed, in every mode: an answer stopped or cut off midway was missing from the spend
+      total, and is now counted at the most it could have cost.*
+- [x] **DT-3.2 The proof.** Put marker words in test documents, run every feature, record everything sent toward
       Anthropic, and fail if a marker, file name or matter name appears. *Check:* the test also fails when a leak is
       added on purpose.
-- [ ] **DT-3.3 *General* mode in the prompt bar.** Off until an API key is set. It shows "This question is sent to
+      *Done: `tests/security/test_desktop_outbound.py`. Beyond the markers, each request must equal the fixed
+      instruction plus the question. It runs the whole app against a local model server that does receive the documents,
+      so it can't pass by doing nothing. Three leaks on purpose are caught.*
+- [x] **DT-3.3 *General* mode in the prompt bar.** Off until an API key is set. It shows "This question is sent to
       Anthropic exactly as you typed it. Leave out client names and details."
-- [ ] **DT-3.4 The answer is marked** "General answer from Claude, not from your documents". It has no citations, is
+      *Done: choosing it the first time asks for the lawyer's agreement. Only the prompt bar can send one: "Ask again" and
+      the suggested questions stay local while General is selected. It works with the local engine down.*
+- [x] **DT-3.4 The answer is marked** "General answer from Claude, not from your documents". It has no citations, is
       never used as a source for an answer, summary or draft, and any case or statute it names is flagged as unchecked.
+      *Done: the label also goes with a copied answer and into the matter export. Also fixed, in every mode: on the real
+      server a new answer stayed blank until it was finished, and an error lost its reason.*
 - [ ] **DT-3.5 One real question** on Haiku, after a yes to the stated cost. *Check:* the recorded cost matches the
       console.
 
@@ -109,6 +120,8 @@ elsewhere, but the process still has the Mac user's own permissions. An OS-level
 
 - [ ] **DT-5.1** "Where your data goes", the agreement screen, the local-only badge and the first-run guide describe
       desktop mode correctly. The agreement wording gets a new version (DEC-105).
+      *Partly done in DT-3.3: the agreement has its own desktop wording, and the badge and "Where your data goes" are right
+      when General is available. Left: the sign-in page's "nothing leaves this computer", and the first-run guide.*
       Also any "upload" wording left elsewhere, such as the scanner banner and the documents table.
 
 ## DT-6: Before the first personal document

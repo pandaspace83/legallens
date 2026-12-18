@@ -7,11 +7,13 @@ from legallens.api.deps import AppDatabase, AppSettings, CurrentUser, WriteDB
 from legallens.config import Settings
 from legallens.db.models import AuthSession, User
 from legallens.errors import ApiError
+from legallens.models import general
 from legallens.schemas.auth import (
     AiConsentAccept,
     AiConsentState,
     AppInfo,
     DevSessionRequest,
+    GeneralQuestionsState,
     LoginRequest,
     LoginResponse,
     Me,
@@ -58,8 +60,11 @@ def build_me(user: User, expires_at: object, settings: Settings) -> Me:
         app=app_info(settings),
         ai_consent=AiConsentState(
             required=ai_consent.required(settings, user),
-            version=ai_consent.CURRENT_VERSION,
+            version=ai_consent.version_for(settings),
             given_at=user.ai_consent_at,
+        ),
+        general_questions=GeneralQuestionsState(
+            available=general.available(settings), agreed=ai_consent.agreed(settings, user)
         ),
     )
 
@@ -147,20 +152,22 @@ def update_me(body: MeUpdate, me: CurrentUser, db: WriteDB, settings: AppSetting
 @router.post("/ai-consent", operation_id="acceptAiConsent", responses=problem_responses(401, 409, 422))
 def accept_ai_consent(body: AiConsentAccept, me: CurrentUser, db: WriteDB, settings: AppSettings) -> Me:
     """Records that this lawyer read "Where your data goes" and agreed to text going to Anthropic (AS-3.5)."""
-    if body.version != ai_consent.CURRENT_VERSION:
+    if body.version != ai_consent.version_for(settings):
         raise ApiError(409, "consent_version_changed", "The wording has changed. Read it again and agree.")
     user = db.get(User, me.user.id)
     if user is None:  # pragma: no cover - the session's user always exists
         raise ApiError(401, "not_authenticated", "Sign in again.")
     user.ai_consent_at = utcnow()
-    user.ai_consent_version = ai_consent.CURRENT_VERSION
+    user.ai_consent_version = body.version
+    # The desktop app's documents stay with the local model; this agreement is about general questions (DEC-112).
+    provider = "claude" if settings.app_mode == "desktop" else settings.llm_provider
     audit.append(
         db,
         action="ai_consent_given",
         entity_type="user",
         entity_id=user.id,
         user_id=user.id,
-        details={"version": ai_consent.CURRENT_VERSION, "provider": settings.llm_provider},
+        details={"version": body.version, "provider": provider},
     )
     db.commit()
     return build_me(user, me.expires_at, settings)

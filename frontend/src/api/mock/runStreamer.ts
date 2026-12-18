@@ -12,6 +12,8 @@ export interface PendingRun {
   conversationId: ID
   question: string
   scopeLabel: string
+  /** A question to Claude in General mode: no scope, no search, no citations (DEC-115). */
+  general?: boolean
 }
 
 const isTest = import.meta.env.MODE === 'test'
@@ -74,6 +76,48 @@ export async function streamAnswer(
       outsideLaw: answer.outsideLaw,
       searched: { ...answer.searched, scopeLabel: run.scopeLabel },
     })
+    finish(false)
+  } catch (error) {
+    if (signal?.aborted) return finish(true)
+    onEvent({ type: 'error', code: 'mock_failure', message: String(error) })
+  }
+}
+
+export const GENERAL_ANSWER =
+  'In Iowa, the limit for a claim on a written contract is generally ten years, and five years for an oral one. See Iowa Code § 614.1.\n\nThe time usually starts when the contract is broken. Some claims, such as a sale of goods, have their own shorter limit.'
+export const GENERAL_LAW = ['Iowa Code § 614.1']
+
+/** A general answer, as the desktop backend streams it: run.started → intent → status → token… → done. */
+export async function streamGeneralAnswer(
+  run: PendingRun,
+  onEvent: (event: RunEvent) => void,
+  save: (message: Message) => void,
+  signal?: AbortSignal,
+) {
+  const messageId = `${run.runId}-answer`
+  let streamed = ''
+  const finish = (stopped: boolean) => {
+    save({
+      id: messageId,
+      conversationId: run.conversationId,
+      role: 'assistant',
+      content: streamed,
+      createdAt: new Date().toISOString(),
+      general: true,
+      ...(stopped ? { stopped: true } : { uncheckedLaw: GENERAL_LAW }),
+    })
+    onEvent({ type: 'done', messageId, ...(stopped ? { cancelled: true } : {}) })
+  }
+  try {
+    onEvent({ type: 'run.started', runId: run.runId, messageId })
+    onEvent({ type: 'intent', intent: 'general', confidence: 1 })
+    onEvent({ type: 'status', step: 'generating' })
+    await pause(500, signal)
+    for (const token of GENERAL_ANSWER.match(/\S+\s*/g) ?? []) {
+      await pause(14 + Math.random() * 22, signal)
+      streamed += token
+      onEvent({ type: 'token', delta: token })
+    }
     finish(false)
   } catch (error) {
     if (signal?.aborted) return finish(true)

@@ -10,8 +10,10 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useMe } from '@/api/queries/auth'
+import { useGeneralQuestions } from '@/features/composer/useGeneralQuestions'
 import { SystemBanner } from '@/features/shell/SystemBanner'
 import { TopBar } from '@/features/shell/TopBar'
+import { ANTHROPIC_RETENTION } from '@/lib/copy'
 
 // Where your data goes: a plain-language account of what stays on this computer (FE-8.2, DEC-55).
 const LOCAL: { Icon: LucideIcon; title: string; body: string }[] = [
@@ -44,9 +46,21 @@ const NEVER = [
   'Mixed between matters: each matter’s documents are searched on their own',
 ]
 
+// The desktop app with General questions on (DEC-112).
+const LOCAL_MODEL =
+  'Answers, summaries and drafts about your documents are written on this computer. Document text is never sent to an AI company.'
+
 export function DataFlowPage() {
   const claude = useMe().data?.llmProvider === 'claude'
-  const local = claude ? LOCAL.filter((item) => item.title !== 'The AI model') : LOCAL
+  const general = useGeneralQuestions().available
+  const local = claude
+    ? LOCAL.filter((item) => item.title !== 'The AI model')
+    : general
+      ? LOCAL.map((item) => (item.title === 'The AI model' ? { ...item, body: LOCAL_MODEL } : item))
+      : LOCAL
+  const never = general
+    ? ['Sent to any AI service, if it comes from a document', ...NEVER.slice(1)]
+    : NEVER
   return (
     <div className="min-h-dvh bg-app">
       <TopBar />
@@ -61,7 +75,9 @@ export function DataFlowPage() {
         <p className="mt-2 max-w-[620px] text-[15px] leading-relaxed text-fg-muted">
           {claude
             ? 'Claude is on, so the questions you ask and the passages it needs are sent to Anthropic. The rest stays on this computer. This page explains it in plain language.'
-            : 'Everything LegalLens does happens on this computer. This page explains it in plain language, for you and for your clients.'}
+            : general
+              ? 'Your documents, and everything LegalLens does with them, stay on this computer. Only a question you ask in General mode is sent to Anthropic. This page explains it in plain language, for you and for your clients.'
+              : 'Everything LegalLens does happens on this computer. This page explains it in plain language, for you and for your clients.'}
         </p>
 
         <section className="mt-10">
@@ -103,13 +119,29 @@ export function DataFlowPage() {
           </section>
         ) : null}
 
+        {general ? (
+          <section
+            aria-labelledby="general-heading"
+            className="mt-10 rounded-card border border-warning/40 bg-warning-tint p-5"
+          >
+            <h2 id="general-heading" className="font-semibold text-fg">
+              Sent to Anthropic when you use General mode
+            </h2>
+            <p className="mt-2 text-[13.5px] leading-relaxed text-fg-muted">
+              The question, exactly as you typed it, and a fixed instruction from LegalLens. Nothing
+              from your documents, the matter or your other chats goes with it. Leave out client
+              names and details. {ANTHROPIC_RETENTION}
+            </p>
+          </section>
+        ) : null}
+
         <section className="mt-10 grid gap-4 sm:grid-cols-2">
           <div className="rounded-card border border-line bg-surface p-5">
             <h2 className="flex items-center gap-2 font-semibold text-fg">
               <Ban className="size-4 text-danger" aria-hidden /> Your data is never
             </h2>
             <ul className="mt-3 space-y-2 text-[13.5px] text-fg-muted">
-              {NEVER.map((line) => (
+              {never.map((line) => (
                 <li key={line} className="flex gap-2">
                   <span aria-hidden className="mt-2 size-1 shrink-0 rounded-full bg-fg-subtle" />
                   {line}
@@ -119,8 +151,8 @@ export function DataFlowPage() {
           </div>
           <div className="rounded-card border border-line bg-surface p-5">
             <h2 className="flex items-center gap-2 font-semibold text-fg">
-              <HardDriveUpload className="size-4 text-primary" aria-hidden /> The one thing that
-              leaves
+              <HardDriveUpload className="size-4 text-primary" aria-hidden />{' '}
+              {general ? 'Backups' : 'The one thing that leaves'}
             </h2>
             <p className="mt-3 text-[13.5px] leading-relaxed text-fg-muted">
               A nightly backup, so a lost or broken computer doesn’t mean a lost client file. It is

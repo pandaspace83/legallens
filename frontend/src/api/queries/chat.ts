@@ -36,9 +36,12 @@ export function useSendMessage(matterId: ID) {
         api,
         runId,
         conversationId,
+        // The live answer stays until the finished one has loaded, so it never blinks out in between.
         onDone: () => {
-          void client.invalidateQueries({ queryKey: queryKeys.messages(matterId, conversationId) })
           void client.invalidateQueries({ queryKey: queryKeys.conversations(matterId) })
+          return client.invalidateQueries({
+            queryKey: queryKeys.messages(matterId, conversationId),
+          })
         },
       })
     },

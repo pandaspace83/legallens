@@ -17,7 +17,7 @@ from legallens.search.hybrid import Hit, SearchResult
 
 @dataclass(frozen=True)
 class IntentEvent:
-    intent: str  # ask | summarize | draft | refine_draft | clarify
+    intent: str  # ask | summarize | draft | refine_draft | clarify | general
     confidence: float
 
 

@@ -1626,6 +1626,16 @@ export interface components {
             /** Size Bytes */
             size_bytes: number;
         };
+        /**
+         * GeneralQuestionsState
+         * @description Whether the General mode can be used (DEC-115): the desktop app with an API key, once this account agreed.
+         */
+        GeneralQuestionsState: {
+            /** Agreed */
+            agreed: boolean;
+            /** Available */
+            available: boolean;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1946,6 +1956,7 @@ export interface components {
              * @enum {string}
              */
             auth_mode: "dev" | "real";
+            general_questions: components["schemas"]["GeneralQuestionsState"];
             session: components["schemas"]["SessionInfo"];
             user: components["schemas"]["UserOut"];
         };
@@ -1986,14 +1997,14 @@ export interface components {
             /** Id */
             id: string;
             /** Intent */
-            intent?: ("ask" | "summarize" | "draft" | "refine_draft" | "clarify") | null;
+            intent?: ("ask" | "summarize" | "draft" | "refine_draft" | "clarify" | "general") | null;
             job?: components["schemas"]["JobRefOut"] | null;
             /** Job Id */
             job_id?: string | null;
             /** Latency Ms */
             latency_ms?: number | null;
             /** Mode */
-            mode?: ("auto" | "ask" | "summarize" | "draft") | null;
+            mode?: ("auto" | "ask" | "summarize" | "draft" | "general") | null;
             /** Model Id */
             model_id?: string | null;
             /**
@@ -2022,6 +2033,8 @@ export interface components {
             tokens_in?: number | null;
             /** Tokens Out */
             tokens_out?: number | null;
+            /** Unchecked Law */
+            unchecked_law?: string[];
         };
         /** MfaVerifyRequest */
         MfaVerifyRequest: {
@@ -2306,7 +2319,7 @@ export interface components {
              * @default auto
              * @enum {string}
              */
-            mode: "auto" | "ask" | "summarize" | "draft";
+            mode: "auto" | "ask" | "summarize" | "draft" | "general";
             options?: components["schemas"]["SendOptions"] | null;
             scope?: components["schemas"]["Scope"];
         };

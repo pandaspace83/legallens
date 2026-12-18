@@ -28,7 +28,9 @@ def export_feedback(database: Database, target: Path) -> int:
             text(
                 "SELECT f.message_id, f.kind, f.note, f.created_at, m.conversation_id, m.content, m.answer_state, "
                 "m.model_id, m.matter_id, m.created_at AS answered_at "
-                "FROM feedback f JOIN messages m ON m.id = f.message_id ORDER BY f.created_at"
+                "FROM feedback f JOIN messages m ON m.id = f.message_id "
+                # The golden set is about answers from documents, which a general answer is not.
+                "WHERE m.mode IS NOT 'general' ORDER BY f.created_at"
             )
         ).mappings()
         for item in list(feedback):

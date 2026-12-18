@@ -1,11 +1,13 @@
 import { Cpu, HardDrive, ShieldCheck, WifiOff } from 'lucide-react'
 import { Link } from 'react-router'
 import { useMe } from '@/api/queries/auth'
+import { useGeneralQuestions } from '@/features/composer/useGeneralQuestions'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/Popover'
 
 // 'Runs locally' status with a short explainer of where data lives (FE-1.3, DEC-08, DEC-55).
 export function LocalOnlyBadge() {
   const claude = useMe().data?.llmProvider === 'claude'
+  const general = useGeneralQuestions().available
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -17,7 +19,9 @@ export function LocalOnlyBadge() {
             <span className="absolute inline-flex size-full animate-ping rounded-full bg-success/40 [animation-duration:2.4s]" />
             <span className="relative inline-flex size-2 rounded-full bg-success" />
           </span>
-          <span className="max-sm:sr-only">{claude ? 'Claude is on' : 'Runs locally'}</span>
+          <span className="max-sm:sr-only">
+            {claude ? 'Claude is on' : general ? 'Documents stay local' : 'Runs locally'}
+          </span>
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[340px] p-0">
@@ -27,12 +31,18 @@ export function LocalOnlyBadge() {
           </span>
           <div>
             <p className="font-semibold text-fg">
-              {claude ? 'Questions and passages go to Anthropic' : 'Nothing leaves this computer'}
+              {claude
+                ? 'Questions and passages go to Anthropic'
+                : general
+                  ? 'Your documents stay on this Mac'
+                  : 'Nothing leaves this computer'}
             </p>
             <p className="mt-0.5 text-[13px] text-fg-muted">
               {claude
                 ? 'Claude answers, so the question and the passages it needs are sent to Anthropic. Use public or synthetic documents only.'
-                : 'Your documents, questions and drafts are processed and stored on this machine only.'}
+                : general
+                  ? 'Only a question you ask in General mode leaves it. That goes to Anthropic exactly as you typed it.'
+                  : 'Your documents, questions and drafts are processed and stored on this machine only.'}
             </p>
           </div>
         </div>
@@ -41,7 +51,9 @@ export function LocalOnlyBadge() {
             <Cpu className="mt-0.5 size-4 shrink-0 text-fg-subtle" aria-hidden />
             {claude
               ? 'AI model: Claude, run by Anthropic'
-              : 'AI model running locally · no outside AI services'}
+              : general
+                ? 'Everything about your documents is answered by an AI model on this Mac'
+                : 'AI model running locally · no outside AI services'}
           </li>
           <li className="flex gap-2.5">
             <HardDrive className="mt-0.5 size-4 shrink-0 text-fg-subtle" aria-hidden />

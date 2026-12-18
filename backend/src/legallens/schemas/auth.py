@@ -77,6 +77,13 @@ class AiConsentState(ResponseModel):
     given_at: Timestamp | None = None
 
 
+class GeneralQuestionsState(ResponseModel):
+    """Whether the General mode can be used (DEC-115): the desktop app with an API key, once this account agreed."""
+
+    available: bool
+    agreed: bool
+
+
 class AiConsentAccept(RequestModel):
     version: str
 
@@ -87,3 +94,4 @@ class Me(ResponseModel):
     auth_mode: Literal["dev", "real"]
     app: AppInfo
     ai_consent: AiConsentState
+    general_questions: GeneralQuestionsState

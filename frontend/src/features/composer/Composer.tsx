@@ -1,5 +1,5 @@
-import { ArrowUp, Lock, Paperclip, Square } from 'lucide-react'
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { ArrowUp, Globe, Lock, Paperclip, Square } from 'lucide-react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useMatter } from '@/api/queries/matters'
 import type { ID } from '@/api/types'
 import { IconButton } from '@/components/ui/IconButton'
@@ -8,11 +8,11 @@ import { ModeSelector } from '@/features/composer/ModeSelector'
 import { ScopeSelector } from '@/features/composer/ScopeSelector'
 import { ENGINE_PAUSED, useEngineReady } from '@/features/shell/useSystemStatus'
 import { useAsk } from '@/features/composer/useAsk'
+import { useComposerMode } from '@/features/composer/useGeneralQuestions'
 import { DraftChoicePill } from '@/features/drafts/DraftChoicePill'
 import { SummaryChoicePill } from '@/features/summaries/SummaryChoicePill'
 import { cn } from '@/lib/cn'
 import { COPY } from '@/lib/copy'
-import { useMatterMode } from '@/stores/composer'
 import { useLiveAnswer, useRuns } from '@/stores/runs'
 import { useUploadDialog } from '@/stores/ui'
 
@@ -32,13 +32,16 @@ export function Composer({
 }: ComposerProps) {
   const [text, setText] = useState('')
   const input = useRef<HTMLTextAreaElement>(null)
+  const noticeId = useId()
   const { data: matter } = useMatter(matterId)
-  const { ask, sending } = useAsk(matterId, conversationId)
+  const { ask, askGeneral, sending } = useAsk(matterId, conversationId)
   const live = useLiveAnswer(conversationId)
   const stop = useRuns((s) => s.stop)
   const showUpload = useUploadDialog((s) => s.show)
-  const mode = useMatterMode(matterId)
-  const engineReady = useEngineReady()
+  const mode = useComposerMode(matterId)
+  const general = mode === 'general'
+  // Claude answers a general question, so the local engine being down doesn't pause it.
+  const engineReady = useEngineReady() || general
 
   const answering = Boolean(live && !live.finished)
   const closed = matter?.status === 'closed'
@@ -57,7 +60,8 @@ export function Composer({
 
   const submit = () => {
     if (!canSend) return
-    ask(text)
+    if (general) askGeneral(text)
+    else ask(text)
     setText('')
   }
 
@@ -98,8 +102,17 @@ export function Composer({
         )}
       >
         <label htmlFor={`composer-${conversationId ?? 'new'}`} className="sr-only">
-          Ask about {matter?.name ?? 'this matter'}
+          {general ? 'Ask Claude a general question' : `Ask about ${matter?.name ?? 'this matter'}`}
         </label>
+        {general ? (
+          <p
+            id={noticeId}
+            className="flex items-start gap-2 rounded-t-[21px] border-b border-warning/20 bg-warning-tint px-5 py-2.5 text-[13px] leading-snug text-fg"
+          >
+            <Globe className="mt-px size-4 shrink-0 text-warning" aria-hidden />
+            {COPY.generalNotice}
+          </p>
+        ) : null}
         <textarea
           id={`composer-${conversationId ?? 'new'}`}
           ref={input}
@@ -107,10 +120,13 @@ export function Composer({
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={onKeyDown}
+          aria-describedby={general ? noticeId : undefined}
           placeholder={
-            conversationId
-              ? 'Ask a follow-up…'
-              : `Ask anything about ${matter?.name ?? 'this matter'}…`
+            general
+              ? 'Ask a general legal question…'
+              : conversationId
+                ? 'Ask a follow-up…'
+                : `Ask anything about ${matter?.name ?? 'this matter'}…`
           }
           className={cn(
             'block w-full resize-none bg-transparent px-5 pt-4 pb-1 text-[15px] leading-relaxed text-fg outline-none placeholder:text-fg-subtle',
@@ -118,10 +134,14 @@ export function Composer({
           )}
         />
         <div className="flex items-center gap-1.5 px-3 pt-1.5 pb-3">
-          <IconButton label="Attach documents" onClick={() => showUpload()}>
-            <Paperclip />
-          </IconButton>
-          <ScopeSelector matterId={matterId} />
+          {general ? null : (
+            <>
+              <IconButton label="Attach documents" onClick={() => showUpload()}>
+                <Paperclip />
+              </IconButton>
+              <ScopeSelector matterId={matterId} />
+            </>
+          )}
           <ModeSelector matterId={matterId} />
           {mode === 'summarize' ? <SummaryChoicePill matterId={matterId} /> : null}
           {mode === 'draft' ? <DraftChoicePill matterId={matterId} /> : null}
@@ -139,13 +159,13 @@ export function Composer({
             </Tooltip>
           ) : (
             <Tooltip
-              label={engineReady ? 'Send' : ENGINE_PAUSED}
+              label={general ? 'Send to Claude' : engineReady ? 'Send' : ENGINE_PAUSED}
               shortcut={engineReady ? '↵' : undefined}
               side="top"
             >
               <button
                 type="submit"
-                aria-label="Send"
+                aria-label={general ? 'Send to Claude' : 'Send'}
                 disabled={!canSend}
                 className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-raised transition-[background-color,transform] hover:bg-primary-hover active:scale-95 disabled:bg-line disabled:text-fg-subtle disabled:shadow-none"
               >
@@ -156,7 +176,9 @@ export function Composer({
         </div>
       </form>
       {engineReady ? (
-        <p className="mt-2.5 text-center text-[11.5px] text-fg-subtle">{COPY.disclaimer}</p>
+        <p className="mt-2.5 text-center text-[11.5px] text-fg-subtle">
+          {general ? COPY.generalDisclaimer : COPY.disclaimer}
+        </p>
       ) : (
         <p className="mt-2.5 text-center text-[12px] text-danger" role="status">
           New questions are paused until the local AI engine is back. Your text stays here.

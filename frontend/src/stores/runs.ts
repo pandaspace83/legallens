@@ -18,6 +18,8 @@ export interface LiveAnswer {
   state?: AnswerState
   outsideLaw?: boolean
   searched?: SearchedInfo
+  /** A general question to Claude: known from the first event, so the answer is labeled while it streams. */
+  general?: boolean
   error?: string
   job?: JobRef
   finished: boolean
@@ -126,7 +128,7 @@ export const useRuns = create<RunsState>((set, get) => {
                   : { kind: 'draft', draftId: event.draftId },
             }))
           case 'intent':
-            return
+            return patch(conversationId, () => ({ general: event.intent === 'general' }))
         }
       }
 

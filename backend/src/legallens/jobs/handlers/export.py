@@ -22,6 +22,10 @@ from legallens.services import conversations, drafts, matters, summaries
 from legallens.storage.files import open_store
 from legallens.timeutil import iso, utcnow
 
+# In the client's file, what was asked of Claude must not read as if it came from the documents (DT-3.4).
+GENERAL_QUESTION = "General question, sent to Claude"
+GENERAL_ANSWER = "General answer from Claude, not from your documents. The law it names has not been checked."
+
 _SAFE = re.compile(r"[^A-Za-z0-9._ -]+")
 
 
@@ -91,7 +95,11 @@ def run(ctx: JobContext) -> dict[str, Any]:
             cites = conversations.citations_for(db, [m.id for m in messages])
             lines = [f"# {conversation.title or 'New chat'}", ""]
             for m in messages:
-                lines.append(f"**{'You' if m.role == 'user' else 'LegalLens'}** · {iso(m.created_at)}")
+                general = m.mode == "general"
+                who = "You" if m.role == "user" else ("Claude" if general else "LegalLens")
+                lines.append(f"**{who}** · {iso(m.created_at)}")
+                if general:
+                    lines.append(f"*{GENERAL_QUESTION if m.role == 'user' else GENERAL_ANSWER}*")
                 lines.append("")
                 lines.append(m.content)
                 for c in cites.get(m.id, []):

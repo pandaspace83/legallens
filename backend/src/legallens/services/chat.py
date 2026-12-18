@@ -9,7 +9,7 @@ import hashlib
 import json
 import time
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 import anyio
 from sqlalchemy import select, update
@@ -42,6 +42,7 @@ from legallens.orchestrator.base import (
     OrchestratorEvent,
     RefineResult,
     RunContext,
+    RunServices,
     ScopeEvent,
     StatusEvent,
     TokenEvent,
@@ -246,6 +247,35 @@ def _check_option_documents(db: Session, body: SendMessage) -> None:
         raise ApiError(422, "invalid_option", "That draft is not in this matter.")
 
 
+class _NothingInReach:
+    """In place of RunServices for a general question: reaching for the matter's data is an error, not a habit."""
+
+    def __getattr__(self, name: str) -> Any:
+        raise RuntimeError(f"A general question must not use the matter's data ({name}).")
+
+
+def _general_context(settings: Settings, question: Message, answer: Message) -> RunContext:
+    """The typed question and the ids needed to save its answer. No history, documents or matter details (DEC-112)."""
+    return RunContext(
+        run_id=question.run_id or "",
+        matter_id=question.matter_id,
+        conversation_id=question.conversation_id,
+        user_message_id=question.id,
+        assistant_message_id=answer.id,
+        content=question.content,
+        mode="general",
+        scope_kind="none",
+        scope_document_ids=[],
+        scope_label="",
+        options={},
+        history=[],
+        matter={},
+        documents=[],
+        services=cast(RunServices, _NothingInReach()),
+        settings=settings,
+    )
+
+
 def create_turn(
     db: Session,
     database: Database,
@@ -275,8 +305,13 @@ def create_turn(
     if active:
         raise ApiError(409, "run_in_progress", "Wait for the current answer to finish, or stop it first.")
 
-    resolved = resolve_scope(db, matter.id, body.scope)
-    _check_option_documents(db, body)
+    general = body.mode == "general"
+    # A general question searches nothing, so it has no scope and leaves the chat's scope as it was.
+    resolved = None if general else resolve_scope(db, matter.id, body.scope)
+    scope_json = None if general else body.scope.model_dump()
+    scope_label = resolved.label if resolved else None
+    if not general:
+        _check_option_documents(db, body)
     now = utcnow()
     run_id = new_id("run")
     user_message = Message(
@@ -286,8 +321,8 @@ def create_turn(
         role="user",
         content=body.content,
         mode=body.mode,
-        scope_json=body.scope.model_dump(),
-        scope_label=resolved.label,
+        scope_json=scope_json,
+        scope_label=scope_label,
         run_id=run_id,
         idempotency_key=idempotency_key,
         request_hash=request_hash,
@@ -301,8 +336,8 @@ def create_turn(
         content="",
         status="streaming",
         mode=body.mode,
-        scope_json=body.scope.model_dump(),
-        scope_label=resolved.label,
+        scope_json=scope_json,
+        scope_label=scope_label,
         run_id=run_id,
         created_at=utcnow(),
     )
@@ -319,7 +354,8 @@ def create_turn(
             status="running",
         )
     )
-    conversation.scope_json = body.scope.model_dump()
+    if scope_json is not None:
+        conversation.scope_json = scope_json
     conversation.updated_at = now
     matters.touch(matter)
     audit.append(
@@ -329,8 +365,15 @@ def create_turn(
         entity_id=user_message.id,
         user_id=me.user.id,
         matter_id=matter.id,
-        details={"conversation_id": conversation.id, "run_id": run_id, "mode": body.mode, "scope": resolved.kind},
+        details={
+            "conversation_id": conversation.id,
+            "run_id": run_id,
+            "mode": body.mode,
+            **({"scope": resolved.kind} if resolved else {"sent_to": "anthropic"}),
+        },
     )
+    if resolved is None:
+        return TurnStarted(user_message.id, run_id, _general_context(settings, user_message, assistant_message))
 
     previous = list(
         db.execute(
@@ -339,6 +382,8 @@ def create_turn(
                 Message.conversation_id == conversation.id,
                 Message.id.not_in([user_message.id, assistant_message.id]),
                 Message.status == "complete",
+                # A general answer is never a source for a later one (DEC-112), so it isn't in the history either.
+                Message.mode.is_distinct_from("general"),
             )
             .order_by(Message.created_at.desc(), Message.id.desc())
             .limit(HISTORY_TURNS * 2)
