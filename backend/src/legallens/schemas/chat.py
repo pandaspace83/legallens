@@ -6,8 +6,8 @@ from pydantic import Field
 
 from legallens.schemas.common import RequestModel, ResponseModel, Scope, Timestamp
 
-Mode = Literal["auto", "ask", "summarize", "draft"]
-Intent = Literal["ask", "summarize", "draft", "refine_draft", "clarify"]
+Mode = Literal["auto", "ask", "summarize", "draft", "general"]
+Intent = Literal["ask", "summarize", "draft", "refine_draft", "clarify", "general"]
 AnswerState = Literal["found", "partial", "not_found"]
 FeedbackKind = Literal["helpful", "wrong_citation", "missed_something", "should_be_not_found"]
 SummaryTemplate = Literal["letter_demand", "pleading", "opinion"]
@@ -76,6 +76,8 @@ class MessageOut(ResponseModel):
     scope_label: str | None = None
     citations: list[CitationOut] = Field(default_factory=list)
     searched: SearchedOut | None = None
+    # Cases, statutes and rules a general answer names (DT-3.4). Claude wrote them and nothing has checked them.
+    unchecked_law: list[str] = Field(default_factory=list)
     run_id: str | None = None
     job_id: str | None = None
     job: JobRefOut | None = None

@@ -117,3 +117,13 @@ def wrap_unverified(text: str, keys: set[str]) -> str:
         last = authority.end
     out.append(text[last:])
     return "".join(out)
+
+
+# "…in Iowa. See Iowa Code § 614.1": the statute pattern also takes the capitalized words before the cite.
+_STATUTE_LEAD = re.compile(r"^.*\b(?:See|Under|In|The|But|Compare|And|Also)\s+(?:also\s+)?")
+
+
+def names(text: str) -> list[str]:
+    """Each authority the text names, once, as a reader would look it up. For showing, not for checking."""
+    found = (_STATUTE_LEAD.sub("", a.text) if a.kind == "statute" else a.text for a in find(text))
+    return list({normalise(name): name for name in found}.values())

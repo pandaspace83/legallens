@@ -7,14 +7,14 @@ reset` deletes the main database, and the ledger must not reset with it. It hold
 the model, the token counts and the cost of each call.
 
 The guard is a second safety net. The spend limit set in the provider's console is the hard stop. One call can cross
-the cap, because its cost is only known afterwards; the next one is refused. A stream that breaks before its final
-token count arrives is not recorded.
+the cap, because its cost is only known afterwards; the next one is refused. An answer that is stopped or breaks off
+never reports its token count, so it is recorded at the most it could have cost.
 """
 
 import logging
 import os
 import sqlite3
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator, AsyncIterator
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from decimal import ROUND_CEILING, Decimal
@@ -139,6 +139,15 @@ class SpendGuard:
             log.warning("Claude spend is past the warning level: %s of %s", dollars(total), dollars(self.cap_micros))
 
 
+def guard_for(settings: Settings) -> SpendGuard:
+    """The one guard and ledger that every Claude call shares."""
+    return SpendGuard(
+        SpendLedger(settings.spend_ledger_path),
+        cap_usd=settings.claude_spend_cap_usd,
+        warn_ratio=settings.claude_spend_warn_ratio,
+    )
+
+
 class GuardedChat:
     """ClaudeChat behind the spend guard, with the same interface."""
 
@@ -163,12 +172,26 @@ class GuardedChat:
 
     async def stream_full(
         self, model: str, system: str, user: str, *, max_tokens: int = 1024, temperature: float = 0.0
-    ) -> AsyncIterator[str | LLMResult]:
-        self.guard.check(self.inner.resolve_model(model))
-        async for item in self.inner.stream_full(model, system, user, max_tokens=max_tokens, temperature=temperature):
-            if isinstance(item, LLMResult):
-                self.guard.record(item)
-            yield item
+    ) -> AsyncGenerator[str | LLMResult]:
+        used = self.inner.resolve_model(model)
+        self.guard.check(used)
+        started = recorded = False
+        try:
+            async for item in self.inner.stream_full(
+                model, system, user, max_tokens=max_tokens, temperature=temperature
+            ):
+                if isinstance(item, LLMResult):
+                    self.guard.record(item)
+                    recorded = True
+                started = True
+                yield item
+        except BaseException as exc:
+            # A call that failed before its first word (no connection, a refused key) is not billed. One that was
+            # stopped may already have been thinking, which is.
+            if not recorded and (started or not isinstance(exc, LLMError)):
+                most_in = (len(system) + len(user)) // 2 + 1  # English runs at about four characters a token
+                self.guard.record(LLMResult(text="", tokens_in=most_in, tokens_out=max_tokens, model=used))
+            raise
 
     async def ping(self) -> bool:
         return await self.inner.ping()

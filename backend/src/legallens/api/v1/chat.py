@@ -9,7 +9,7 @@ from sse_starlette import EventSourceResponse, ServerSentEvent
 from legallens.api.deps import CurrentUser, WriteDB, load_in_matter
 from legallens.db.models import Conversation, Feedback, Message, Run
 from legallens.errors import ApiError
-from legallens.orchestrator import get_orchestrator
+from legallens.orchestrator import get_general_orchestrator, get_orchestrator
 from legallens.schemas.chat import FeedbackIn, FeedbackOut, RunStatusOut, SendMessage, SendMessageAccepted
 from legallens.schemas.common import problem_responses
 from legallens.services import ai_consent, audit
@@ -52,7 +52,10 @@ async def send_message(
         raise ApiError(428, "idempotency_key_required", "Send an Idempotency-Key header with each new message.")
     app = request.app
     database, settings = app.state.database, app.state.settings
-    ai_consent.ensure(settings, me.user)
+    if body.mode == "general":
+        ai_consent.ensure_general_question(settings, me.user)
+    else:
+        ai_consent.ensure(settings, me.user)
 
     def _create():  # type: ignore[no-untyped-def]
         with database.write_session() as db:
@@ -63,7 +66,8 @@ async def send_message(
 
     turn = await run_in_threadpool(_create)
     if turn.ctx is not None:
-        app.state.runs.start(turn.ctx, get_orchestrator(settings))
+        pick = get_general_orchestrator if body.mode == "general" else get_orchestrator
+        app.state.runs.start(turn.ctx, pick(settings))
     return SendMessageAccepted(message_id=turn.message_id, run_id=turn.run_id, stream_url=stream_url(turn.run_id))
 
 

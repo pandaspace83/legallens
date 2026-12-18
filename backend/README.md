@@ -71,6 +71,14 @@ it. At 80% of `LEGALLENS_CLAUDE_SPEND_CAP_USD` (default 5) a warning is logged; 
 can cross the cap, because its cost is known afterwards, so the spend limit in the Anthropic console stays the hard
 stop. `/health` shows the total. A model with no price in `models/spend.py` is refused.
 
+An answer that is stopped or breaks off reports no token count, so it is recorded at the most it could have cost. The
+total can therefore run above the console's, never below it.
+
+**General questions in desktop mode (DEC-112, DEC-115).** There the provider stays `local`, and Claude answers only a
+question asked in *General* mode, sent as typed with one fixed instruction (`models/general.py`). Setting
+`LEGALLENS_ANTHROPIC_API_KEY` turns the mode on; each lawyer agrees once before the first question.
+`tests/security/test_desktop_outbound.py` proves nothing else is sent.
+
 A job whose model setting is still an Ollama name is answered by `LEGALLENS_CLAUDE_MODEL` (default
 `claude-haiku-5-5`); set a job's setting to a `claude-...` name to pick another model for that job.
 

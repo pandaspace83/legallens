@@ -2227,6 +2227,25 @@
         "title": "FolderFileOut",
         "type": "object"
       },
+      "GeneralQuestionsState": {
+        "description": "Whether the General mode can be used (DEC-115): the desktop app with an API key, once this account agreed.",
+        "properties": {
+          "agreed": {
+            "title": "Agreed",
+            "type": "boolean"
+          },
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "available",
+          "agreed"
+        ],
+        "title": "GeneralQuestionsState",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -3235,6 +3254,9 @@
             "title": "Auth Mode",
             "type": "string"
           },
+          "general_questions": {
+            "$ref": "#/components/schemas/GeneralQuestionsState"
+          },
           "session": {
             "$ref": "#/components/schemas/SessionInfo"
           },
@@ -3247,7 +3269,8 @@
           "session",
           "auth_mode",
           "app",
-          "ai_consent"
+          "ai_consent",
+          "general_questions"
         ],
         "title": "Me",
         "type": "object"
@@ -3377,7 +3400,8 @@
                   "summarize",
                   "draft",
                   "refine_draft",
-                  "clarify"
+                  "clarify",
+                  "general"
                 ],
                 "type": "string"
               },
@@ -3426,7 +3450,8 @@
                   "auto",
                   "ask",
                   "summarize",
-                  "draft"
+                  "draft",
+                  "general"
                 ],
                 "type": "string"
               },
@@ -3534,6 +3559,13 @@
               }
             ],
             "title": "Tokens Out"
+          },
+          "unchecked_law": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Unchecked Law",
+            "type": "array"
           }
         },
         "required": [
@@ -4324,7 +4356,8 @@
               "auto",
               "ask",
               "summarize",
-              "draft"
+              "draft",
+              "general"
             ],
             "title": "Mode",
             "type": "string"

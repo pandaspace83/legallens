@@ -44,6 +44,7 @@ class JsonFormatter(logging.Formatter):
 # streamed chunk; SQLAlchemy logs SQL parameters; parsers log text). They are held at WARNING even if someone
 # turns the root logger up to DEBUG.
 QUIET_LOGGERS = (
+    "anthropic",  # with ANTHROPIC_LOG=debug it prints each request, question included
     "sse_starlette",
     "sqlalchemy",
     "multipart",
