@@ -11,7 +11,7 @@ COPY . .
 RUN npm run build:app
 
 # Runtime stage: static files behind nginx, running as a non-root user on port 8080.
-FROM nginxinc/nginx-unprivileged:1.27-alpine
+FROM nginxinc/nginx-unprivileged:1.31-alpine
 COPY nginx.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist /usr/share/nginx/html
 
