@@ -24,6 +24,18 @@ export interface User {
   aiConsentVersion?: string
 }
 
+/** The desktop app's one document folder (DEC-110): what can be added from it. */
+export interface DocumentFolder {
+  /** The folder's full path on this Mac, to tell the lawyer where to put files. */
+  folder: string
+  /** `path` is relative to the folder, with "/" between subfolders. */
+  files: { path: string; sizeBytes: number; modifiedAt: string }[]
+  /** Links, other file types and unreadable subfolders, which can't be added. */
+  skipped: number
+  /** There are more files than one listing shows. */
+  truncated: boolean
+}
+
 export type MatterStatus = 'open' | 'closed'
 
 /** The client's AI-consent record (DEC-60): what they were told, and when. */

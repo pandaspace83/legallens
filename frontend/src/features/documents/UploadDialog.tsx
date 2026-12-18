@@ -7,7 +7,10 @@ import { DocumentIcon } from '@/components/common/DocumentIcon'
 import { Button } from '@/components/ui/Button'
 import { Dialog, DialogBody, DialogContent, DialogFooter } from '@/components/ui/Dialog'
 import { Segmented } from '@/components/ui/Segmented'
+import { AddFromFolderFlow } from '@/features/documents/AddFromFolderFlow'
 import { IngestionProgress } from '@/features/documents/IngestionProgress'
+import { ORIGINS } from '@/features/documents/origins'
+import { useDesktopMode } from '@/features/documents/useDesktopMode'
 import { ACCEPT, inspectFile, type FileCheck } from '@/features/documents/validateUpload'
 import { useViewer } from '@/features/viewer/useViewer'
 import { cn } from '@/lib/cn'
@@ -26,19 +29,20 @@ interface Item {
   uploadError?: string
 }
 
-const ORIGINS: { value: DocumentOrigin; label: string }[] = [
-  { value: 'client', label: 'Our client' },
-  { value: 'other_party', label: 'Other side' },
-]
-
 let keySeq = 0
 const toItem = (file: File): Item => ({ key: `f${++keySeq}`, file, check: { status: 'checking' } })
 
 export function UploadDialog() {
   const { open, files, close } = useUploadDialog()
+  // The desktop app has no upload: the same dialog adds from its folder instead (DEC-110).
+  const desktop = useDesktopMode()
   return (
     <Dialog open={open} onOpenChange={(o) => !o && close()}>
-      {open ? <UploadFlow initialFiles={files} onClose={close} /> : null}
+      {!open ? null : desktop ? (
+        <AddFromFolderFlow droppedFiles={files.length > 0} onClose={close} />
+      ) : (
+        <UploadFlow initialFiles={files} onClose={close} />
+      )}
     </Dialog>
   )
 }

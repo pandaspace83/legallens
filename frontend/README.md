@@ -72,7 +72,8 @@ hidden first-run guide are.
   1024 px the sidebar is a drawer (the button at the top left). Phones work too.
 
 **Dev panel (development builds only).** Press ⌘⇧D to switch the AI engine, worker, malware scanner or storage
-"off", change the response speed (instant, realistic, slow), make the next request fail, lock after 30 seconds idle,
+"off", switch to desktop mode (documents come from one folder), change the response speed (instant, realistic, slow),
+make the next request fail, lock after 30 seconds idle,
 add an empty matter to see the first-run guide, load 2,000 chats and 200 documents to test performance, make
 every request fail ("LegalLens not responding") to see the error states, or reset the demo data. With
 `npm run dev:http` the switches don't apply, and the panel says so.

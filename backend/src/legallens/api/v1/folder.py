@@ -1,4 +1,4 @@
-"""E · The desktop app's document folder (DT-2, DEC-110): list it, and add one file from it to a matter."""
+"""E · The desktop app's document folder (DT-2, DEC-110): list it, show it, and add a file from it to a matter."""
 
 from fastapi import APIRouter
 
@@ -29,6 +29,17 @@ def list_document_folder(me: CurrentUser, settings: AppSettings) -> DocumentFold
         skipped=listing.skipped,
         truncated=listing.truncated,
     )
+
+
+@router.post(
+    "/document-folder/show",
+    status_code=204,
+    operation_id="showDocumentFolder",
+    responses=problem_responses(401, 403, 409),
+)
+def show_document_folder(me: CurrentUser, settings: AppSettings) -> None:
+    _desktop_only(settings)
+    folder.show_in_finder(settings)
 
 
 @router.post(

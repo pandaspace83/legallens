@@ -9,6 +9,8 @@ export interface MockControls {
   workerStopped: boolean
   scannerOffline: boolean
   storageLow: boolean
+  /** The Mac app (DEC-108): documents come from one folder, and uploading is off. */
+  desktopMode: boolean
   /** Multiplies every simulated network delay: 0 instant, 1 realistic, 4 slow. */
   latencyScale: number
   /** The next API call fails once, to show error states. */
@@ -21,6 +23,7 @@ const initial: MockControls = {
   workerStopped: false,
   scannerOffline: false,
   storageLow: false,
+  desktopMode: false,
   latencyScale: 1,
   failNext: false,
 }

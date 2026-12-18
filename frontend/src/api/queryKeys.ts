@@ -8,6 +8,7 @@ export const queryKeys = {
   conversations: (matterId: ID) => ['matters', matterId, 'conversations'] as const,
   messages: (matterId: ID, conversationId: ID) =>
     ['matters', matterId, 'conversations', conversationId, 'messages'] as const,
+  documentFolder: ['document-folder'] as const,
   documents: (matterId: ID) => ['matters', matterId, 'documents'] as const,
   summaries: (matterId: ID) => ['matters', matterId, 'summaries'] as const,
   summary: (matterId: ID, summaryId: ID) => ['matters', matterId, 'summaries', summaryId] as const,

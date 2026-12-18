@@ -12,6 +12,7 @@ import {
   DialogFooter,
 } from '@/components/ui/Dialog'
 import { Input } from '@/components/ui/Input'
+import { useDesktopMode } from '@/features/documents/useDesktopMode'
 import { ExportMatterButton } from '@/features/matters/ExportMatterButton'
 import { errorText } from '@/lib/errors'
 
@@ -29,6 +30,7 @@ export function DeleteMatterDialog({
   const [typed, setTyped] = useState('')
   const remove = useDeleteMatter(matter.id)
   const navigate = useNavigate()
+  const desktop = useDesktopMode()
 
   const reset = (next: boolean) => {
     if (!next) {
@@ -43,7 +45,9 @@ export function DeleteMatterDialog({
       <DialogContent
         size="sm"
         title={`Delete ${matter.name}?`}
-        description="This permanently deletes the matter, its documents, summaries, drafts and chats. It can’t be undone."
+        description={`This permanently deletes the matter, its documents, summaries, drafts and chats. It can’t be undone.${
+          desktop ? ' Original files in your LegalLens folder stay where they are.' : ''
+        }`}
       >
         {step === 'export' ? (
           <>

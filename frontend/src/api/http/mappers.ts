@@ -7,6 +7,7 @@ import type {
   Conversation,
   Coverage,
   DeletionImpact,
+  DocumentFolder,
   DocumentKind,
   DocumentPage,
   Draft,
@@ -57,6 +58,19 @@ export function toUser(
     appMode: extra.app?.app_mode,
     aiConsentRequired: extra.ai_consent?.required,
     aiConsentVersion: extra.ai_consent?.version,
+  }
+}
+
+export function toDocumentFolder(wire: Wire['DocumentFolderOut']): DocumentFolder {
+  return {
+    folder: wire.folder,
+    files: wire.files.map((f) => ({
+      path: f.path,
+      sizeBytes: f.size_bytes,
+      modifiedAt: f.modified_at,
+    })),
+    skipped: wire.skipped,
+    truncated: wire.truncated,
   }
 }
 

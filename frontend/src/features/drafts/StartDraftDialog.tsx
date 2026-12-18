@@ -15,6 +15,7 @@ import {
   DialogFooter,
 } from '@/components/ui/Dialog'
 import { DraftTypeFields } from '@/features/drafts/DraftTypeFields'
+import { useDesktopMode } from '@/features/documents/useDesktopMode'
 import { useViewer } from '@/features/viewer/useViewer'
 import { useUploadDialog } from '@/stores/ui'
 import { useEngineReady } from '@/features/shell/useSystemStatus'
@@ -29,6 +30,7 @@ function Fields({ incoming, onDone }: { incoming: LegalDocument; onDone(): void 
   const engineReady = useEngineReady()
   const { openDraft } = useViewer()
   const showUpload = useUploadDialog((s) => s.show)
+  const desktop = useDesktopMode()
   const others = documents.filter((d) => d.id !== incoming.id && d.status === 'ready')
   const [type, setType] = useState<DraftType>('response_letter')
   const [supporting, setSupporting] = useState<ID[]>(() =>
@@ -77,7 +79,7 @@ function Fields({ incoming, onDone }: { incoming: LegalDocument; onDone(): void 
                 }}
                 className="mt-1.5 font-semibold underline underline-offset-2"
               >
-                Upload the governing authority first
+                {desktop ? 'Add' : 'Upload'} the governing authority first
               </button>
             </div>
           </div>

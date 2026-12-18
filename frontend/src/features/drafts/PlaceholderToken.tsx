@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { Popover, PopoverClose, PopoverContent, PopoverTrigger } from '@/components/ui/Popover'
 import type { DraftToken, TokenAction } from '@/lib/drafts'
 import { cn } from '@/lib/cn'
+import { useDesktopMode } from '@/features/documents/useDesktopMode'
 import { useUploadDialog } from '@/stores/ui'
 
 // A highlighted [PLACEHOLDER], [CITE NEEDED], [RULE NEEDED] or [UNVERIFIED: …] token. Clicking it offers only
@@ -34,6 +35,7 @@ export function PlaceholderToken({
 }) {
   const [value, setValue] = useState('')
   const showUpload = useUploadDialog((s) => s.show)
+  const desktop = useDesktopMode()
   const label =
     token.kind === 'placeholder'
       ? token.text
@@ -113,7 +115,7 @@ export function PlaceholderToken({
               {token.kind === 'rule_needed' ? (
                 <PopoverClose asChild>
                   <Button size="sm" variant="ghost" onClick={() => showUpload()}>
-                    <UploadCloud /> Upload authority
+                    <UploadCloud /> {desktop ? 'Add authority' : 'Upload authority'}
                   </Button>
                 </PopoverClose>
               ) : (

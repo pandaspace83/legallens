@@ -19,6 +19,7 @@ import { useViewer } from '@/features/viewer/useViewer'
 import { cn } from '@/lib/cn'
 import { plural } from '@/lib/format'
 import { useUploadDialog } from '@/stores/ui'
+import { useDesktopMode } from '@/features/documents/useDesktopMode'
 
 // The matter's document library: search, filter, sort, select, upload by drag and drop (FE-5.1).
 type OriginFilter = 'all' | DocumentOrigin
@@ -28,6 +29,8 @@ export function DocumentsPage() {
   const { data: documents, isPending, isError, refetch, isFetching } = useDocuments(matterId)
   const { data: matter } = useMatter(matterId)
   const showUpload = useUploadDialog((s) => s.show)
+  const desktop = useDesktopMode()
+  const addLabel = desktop ? 'Add from folder' : 'Upload documents'
   const { docId, open } = useViewer()
   // In state, not a ref, so a long table's virtualiser has it on its first render (see Sidebar).
   const [scroller, setScroller] = useState<HTMLDivElement | null>(null)
@@ -64,7 +67,9 @@ export function DocumentsPage() {
   const deleteSelected = async () => {
     for (const d of chosen) await remove.mutateAsync(d.id)
     toast(`${plural(chosen.length, 'document')} deleted`, {
-      description: 'Everything made from them was removed.',
+      description: desktop
+        ? 'Your originals are still in your LegalLens folder.'
+        : 'Everything made from them was removed.',
     })
     setSelected(new Set())
     setBulkOpen(false)
@@ -102,7 +107,7 @@ export function DocumentsPage() {
           </div>
           {!closed ? (
             <Button variant="primary" onClick={() => showUpload()}>
-              <UploadCloud /> Upload documents
+              <UploadCloud /> {addLabel}
             </Button>
           ) : null}
         </header>
@@ -166,11 +171,15 @@ export function DocumentsPage() {
               <EmptyState
                 icon={UploadCloud}
                 title="No documents yet"
-                description="Upload the documents for this matter, or drop them anywhere on this page. They stay on this computer."
+                description={
+                  desktop
+                    ? 'Put this matter’s documents in your LegalLens folder, then add them here. They stay on this computer.'
+                    : 'Upload the documents for this matter, or drop them anywhere on this page. They stay on this computer.'
+                }
                 action={
                   !closed ? (
                     <Button variant="primary" onClick={() => showUpload()}>
-                      Upload documents
+                      {addLabel}
                     </Button>
                   ) : undefined
                 }
@@ -203,7 +212,10 @@ export function DocumentsPage() {
       {dragging ? (
         <div className="pointer-events-none absolute inset-3 z-10 flex animate-fade-in items-center justify-center rounded-[16px] border-2 border-dashed border-primary bg-primary-tint/80">
           <p className={cn('flex items-center gap-2 text-[15px] font-medium text-primary')}>
-            <UploadCloud className="size-5" aria-hidden /> Drop to upload to {matter?.name}
+            <UploadCloud className="size-5" aria-hidden />{' '}
+            {desktop
+              ? 'Add documents from your LegalLens folder'
+              : `Drop to upload to ${matter?.name}`}
           </p>
         </div>
       ) : null}
@@ -219,7 +231,11 @@ export function DocumentsPage() {
         open={bulkOpen}
         onOpenChange={setBulkOpen}
         title={`Delete ${plural(chosen.length, 'document')}?`}
-        description="Each file, its extracted text, its search passages and every citation to it will be removed."
+        description={
+          desktop
+            ? 'LegalLens’s copy of each file, its extracted text, its search passages and every citation to it will be removed. Your originals stay in your LegalLens folder.'
+            : 'Each file, its extracted text, its search passages and every citation to it will be removed.'
+        }
         confirmLabel="Delete documents"
         tone="danger"
         typed="delete"

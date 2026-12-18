@@ -3,6 +3,7 @@ import type {
   Conversation,
   DeletionImpact,
   AuditEntry,
+  DocumentFolder,
   DocumentOrigin,
   DocumentPage,
   DownloadedFile,
@@ -101,6 +102,16 @@ export interface ApiClient {
     origin: DocumentOrigin,
     onProgress?: (fraction: number) => void,
   ): Promise<{ document: LegalDocument; jobId: ID }>
+  // The desktop app only (DEC-110): documents come from one folder on this Mac, not from uploads.
+  listDocumentFolder(): Promise<DocumentFolder>
+  /** POST /matters/{id}/documents/from-folder: the server copies, checks and scans it, like an upload. */
+  addDocumentFromFolder(
+    matterId: ID,
+    path: string,
+    origin: DocumentOrigin,
+  ): Promise<{ document: LegalDocument; jobId: ID }>
+  /** POST /document-folder/show: opens the folder in Finder. */
+  showDocumentFolder(): Promise<void>
   /** GET /documents/{id}/hidden-content: audited, so only called after the lawyer's deliberate step (DEC-59). */
   getHiddenContent(documentId: ID): Promise<HiddenItem[]>
   getDeletionImpact(documentId: ID): Promise<DeletionImpact>
