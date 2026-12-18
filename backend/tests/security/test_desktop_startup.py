@@ -29,6 +29,7 @@ def clean_env(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
 
 
 def desktop(tmp_path: Path, **overrides: Any) -> Settings:
+    overrides.setdefault("documents_dir", tmp_path / "docs")  # never the real one in the home folder
     return Settings(_env_file=None, app_mode="desktop", data_dir=tmp_path / "data", **overrides)  # type: ignore[call-arg]
 
 

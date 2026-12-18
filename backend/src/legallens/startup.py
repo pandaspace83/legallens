@@ -39,7 +39,11 @@ def desktop_problems(settings: "Settings") -> list[str]:
         (is_this_computer(settings.llm_url), "LEGALLENS_LLM_URL must be an address on this Mac."),
         (is_this_computer(settings.ollama_url), "LEGALLENS_OLLAMA_URL must be an address on this Mac."),
     ]
-    return [message for ok, message in checks if not ok]
+    from legallens.services.folder import location_problem  # imports Settings, which imports nothing from here
+
+    problems = [message for ok, message in checks if not ok]
+    folder = location_problem(settings)
+    return [*problems, f"LEGALLENS_DOCUMENTS_DIR {folder}"] if folder else problems
 
 
 def check_startup(settings: "Settings") -> None:

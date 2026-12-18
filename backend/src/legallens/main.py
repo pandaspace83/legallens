@@ -95,6 +95,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         settings.ensure_dirs()
+        if settings.app_mode == "desktop":
+            settings.documents_path.mkdir(mode=0o700, parents=True, exist_ok=True)
         database = Database(settings.db_path)
         if current_revision(database) != head_revision():
             database.dispose()

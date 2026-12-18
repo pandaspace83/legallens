@@ -1,6 +1,6 @@
 # LegalLens desktop mode: step by step
 
-> **Status:** Approved 2026-12-18. DT-0 and DT-1 done; DT-2 is next (DT-2.2 on Opus).
+> **Status:** Approved 2026-12-18. DT-0, DT-1, DT-2.1 and DT-2.2 done; DT-2.3 is next (Sonnet).
 > IDs: `DT-<phase>.<n>`. Decisions: DEC-108 (one codebase, a mode switch), DEC-109 (Mac app, own window), DEC-110 (one
 > document folder), DEC-111 (local search models), DEC-112 (document text stays on the Mac), DEC-113 to DEC-115 (the DT-0 choices) in [IDEAS.md](IDEAS.md).
 
@@ -57,12 +57,15 @@ code, with desktop mode off.
 
 ## DT-2: The document folder
 
-- [ ] **DT-2.1 Backend:** list the folder, and add a chosen file through the existing `accept_file` path, so the type
+- [x] **DT-2.1 Backend:** list the folder, and add a chosen file through the existing `accept_file` path, so the type
       check, size limits, duplicate check and malware scan all still apply.
-- [ ] **DT-2.2 Nothing outside the folder is readable.** Paths are resolved and checked; links that point outside,
+- [x] **DT-2.2 Nothing outside the folder is readable.** Paths are resolved and checked; links that point outside,
       hidden files and anything that isn't a regular file are refused. The upload route answers 403 in desktop mode.
       *Check:* tests for `../`, absolute paths, a link to a file outside, a link to a folder outside, and a file swapped
       for a link between listing and reading.
+      *Done: `services/folder.py`. Hidden files, hard links and disks mounted inside the folder are refused too.
+      Subfolders are read, up to 8 deep. Start-up refuses a folder in Desktop, Documents, iCloud or another cloud drive.
+      The folder is set with `LEGALLENS_DOCUMENTS_DIR` until DT-4.5.*
 - [ ] **DT-2.3 Frontend:** an *Add from folder* dialog replaces the upload dialog. All seven places that open it today
       go through one store, so they change together.
 - [ ] **DT-2.4 Honest deletion.** Deleting a document removes LegalLens's copy and everything made from it (DEC-58), but
@@ -95,6 +98,9 @@ elsewhere, but the process still has the Mac user's own permissions. An OS-level
       needing an update, each with what to do. ClamAV is stopped on this Mac today, and documents are refused without it.
 - [ ] **DT-4.4 `LegalLens.app`** to double-click, with the icon, for this Mac. *Check:* the window opens, shows a PDF
       with a highlighted citation, and prints nothing to a terminal.
+
+- [ ] **DT-4.5 Choose the folder in Settings** (DEC-114), with the Mac's own folder picker, which needs the window. The
+      same location rules apply.
 
 ## DT-5: Words on screen
 

@@ -1,12 +1,15 @@
 """E · Documents: upload, list, status and coverage, the original file, viewer pages, citations, delete."""
 
+from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, File, Form, Query, UploadFile
 from fastapi.responses import FileResponse, Response
 from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from legallens.api.deps import AppSettings, CurrentUser, ReadDB, WriteDB, load_in_matter, load_matter
+from legallens.config import Settings
 from legallens.db.models import DocPage, Document, Matter, MessageCitation
 from legallens.errors import ApiError
 from legallens.ingestion.scanner import get_scanner
@@ -25,6 +28,7 @@ from legallens.schemas.documents import (
 )
 from legallens.services import audit, deletion
 from legallens.services import documents as svc
+from legallens.services.auth import Principal
 from legallens.storage.files import open_store
 
 router = APIRouter(tags=["E · Documents"])
@@ -51,18 +55,33 @@ def upload_document(
     file: UploadFile = File(...),
     origin: Literal["client", "other_party"] = Form(..., description="Where the document came from (DEC-59)."),
 ) -> UploadAccepted:
+    if settings.app_mode == "desktop":
+        raise ApiError(403, "upload_disabled", "The desktop app adds documents from its folder only.")
     matter = load_matter(db, me, matter_id, writable=True)
-    temp_path, sha256, size = svc.spool(file.file, settings)
+    return accept_spooled(db, settings, me, matter.id, svc.spool(file.file, settings), file.filename, origin)
+
+
+def accept_spooled(
+    db: Session,
+    settings: Settings,
+    me: Principal,
+    matter_id: str,
+    spooled: tuple[Path, str, int],
+    filename: str | None,
+    origin: str,
+) -> UploadAccepted:
+    """The checks, the malware scan and the queue, the same for an upload and for a file from the desktop folder."""
+    temp_path, sha256, size = spooled
     accepted = svc.accept_file(
         db,
         settings,
         get_scanner(settings),
-        matter_id=matter.id,
+        matter_id=matter_id,
         user_id=me.user.id,
         temp_path=temp_path,
         sha256=sha256,
         size=size,
-        filename=svc.clean_filename(file.filename),
+        filename=svc.clean_filename(filename),
         origin=origin,
     )
     db.commit()
