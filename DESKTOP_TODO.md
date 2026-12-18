@@ -48,7 +48,8 @@ code, with desktop mode off.
 - [x] **DT-1.3 Desktop mode keeps its own data folder,** so today's database is untouched. It reuses the search models
       already downloaded (4.9 GB).
       *Done: the folder is `LegalLens-desktop`. The Claude spend ledger is shared too, so the $5 stays one total.*
-- [ ] **DT-1.4 Unsafe settings stop the app from starting** in desktop mode: an address other than 127.0.0.1,
+- [ ] **DT-1.4 Unsafe settings stop the app from starting** in desktop mode: an address other than 127.0.0.1, a request
+      under another host name,
       `llm_provider=claude` (which would send passages), cross-origin access, or dev sign-in. *Check:* one test each.
 
 ## DT-2: The document folder
@@ -104,6 +105,7 @@ elsewhere, but the process still has the Mac user's own permissions. An OS-level
 - [ ] **DT-6.3** A security and privacy review (Opus), including `docs/ENGINEERING_REVIEW.md` from the engineering
       checklist.
 - [ ] **DT-6.4** Amend DEC-73 and DEC-95 to say which real documents desktop mode may hold.
+- [ ] **DT-6.5 Read documents in a sandbox** that fails closed: the gap named in the engineering review.
 
 ## DT-7: Later, only if wanted
 

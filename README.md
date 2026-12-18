@@ -93,10 +93,19 @@ LegalLens uses no API keys today (all models are local), and nothing in the repo
 that way if a cloud model is ever added:
 
 - CI job `secrets` scans the full git history with gitleaks (`.gitleaks.toml`) on every push and fails on a finding.
-- A local pre-commit hook blocks a commit that adds one: `brew install gitleaks`, then
+- A local pre-commit hook blocks a commit that adds one (and any document or data file): `brew install gitleaks`, then
   `git config core.hooksPath scripts/githooks` (once per clone).
 - Real keys belong in environment variables or the OS keychain, never in a file in this folder; `.gitignore`
   already excludes `.env*`, `*.key`, `*.pem` and similar.
+
+## Supply chain and repository checks (DEC-116)
+
+- `scripts/osv_scan.sh` fails on any known vulnerability in `uv.lock` or `package-lock.json`. It runs on every pull
+  request and weekly (`.github/workflows/security.yml`), with zizmor over the workflows. An accepted issue goes in
+  `osv-scanner.toml` with a reason and an end date.
+- `scripts/check_no_real_docs.py` refuses documents, mail, databases and keys, in the pre-commit hook and in CI.
+- Dependabot opens weekly update pull requests. Nothing merges by itself.
+- [docs/ENGINEERING_REVIEW.md](docs/ENGINEERING_REVIEW.md): what is done, what is not yet, and when.
 
 ## The golden-set gate in CI
 
