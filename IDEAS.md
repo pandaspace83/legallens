@@ -552,8 +552,16 @@ Agreed as direction; none of it is built yet. The build plan comes first, as a `
   rest of the app works as it does today, including the malware scan and the file checks on every document (DEC-59).
   The app still keeps its own database, models and settings in its app-data folder. Decided 2026-12-18.
 - **DEC-111 Search stays on local models in desktop mode.** *(accepted 2026-12-18)* Embeddings (bge-m3) and reranking
-  (bge-reranker-v2-m3) keep running on the Mac, as DEC-08 and DEC-94 already say. What Claude is used for is OPEN-04.
+  (bge-reranker-v2-m3) keep running on the Mac, as DEC-08 and DEC-94 already say. What Claude is used for is DEC-112.
   Decided 2026-12-18.
+- **DEC-112 In desktop mode, document text stays on the Mac and Claude gets only general questions (relaxes DEC-06).**
+  *(accepted 2026-12-18)* Local models write every answer, summary and draft that uses a document. Claude answers only
+  general questions, exactly as the lawyer typed them: no passages, no file names, no matter details, and no earlier
+  chat, because earlier answers quote the documents. Its answers are labeled as not coming from the lawyer's documents
+  and are never used as a source for an answer, summary or draft. Chosen over letting Claude read passages, which is
+  faster but sends excerpts to Anthropic. The cost is speed: a 10-page summary took about 11 minutes on the local 14B.
+  What the lawyer types into a general question does leave the Mac, so the app says so before sending. DEC-06 is
+  unchanged outside desktop mode. Decided 2026-12-18.
 
 ---
 
@@ -606,17 +614,7 @@ Agreed as direction; none of it is built yet. The build plan comes first, as a `
   litigation, with state rules configurable (DEC-19). *(Old §13 Q2.)*
 - **OPEN-03 Citation style:** Should Bluebook formatting come in V1.x, and do the user's state courts require their
   own citation style? It is out of the MVP either way (DEC-12). *(Old §13 Q6, second half.)*
-- **OPEN-04 May text from a document reach Claude in desktop mode?** *(raised 2026-12-18)* The owner's intent is that
-  documents are read, split and indexed on the Mac and are not sent to Claude. The index only finds passages; a model
-  still has to read them to write an answer. With Claude on today (DEC-94), Ask sends the question, recent chat and up
-  to 8 passages, and Summarize sends a document of up to 16,000 characters whole. The choices:
-  - *(a) Document text stays on the Mac:* a local model writes answers, summaries and drafts, and Claude gets only
-    general questions, with no passages attached. General questions would relax DEC-06 (Ask answers only from uploaded
-    documents), and those answers would need a clear "not from your documents" label.
-  - *(b) Claude writes from the passages,* as it does today: faster, but excerpts leave the Mac, so DEC-95 (public or
-    synthetic documents only) applies to everything in the folder.
-
-  Working assumption until decided: no document text goes to Claude in desktop mode.
+- *OPEN-04 → DEC-112 (decided 2026-12-18): may text from a document reach Claude in desktop mode? No.*
 
 ---
 
