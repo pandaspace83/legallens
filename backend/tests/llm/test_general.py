@@ -19,6 +19,7 @@ from pydantic import SecretStr
 from sqlalchemy import text
 
 from legallens.db.models import AuditLog
+from legallens.drafting import authorities
 from legallens.jobs.worker import run_pending
 from legallens.logging import configure_logging
 from legallens.models import general
@@ -81,6 +82,16 @@ def test_the_answer_is_saved_as_a_general_one(api: Api, desk: Desk, claude: anth
     # Each is named once, without the words around it.
     assert sorted(answer["unchecked_law"]) == ["Iowa Code § 614.1(5)", "Smith v. Jones, 500 N.W.2d 100 (Iowa 1993)"]
     assert spent(desk) == cost_micros("claude-haiku-5-5", 300, 40)
+
+
+def test_law_in_brackets_is_listed_without_them() -> None:
+    """Seen in the first real answer (DT-3.5)."""
+    text = "A sale of goods differs (Iowa Code § 554.2725). See 15 U.S.C. § 1692g(a)(3), and (Iowa Code § 614.1(5))."
+    assert sorted(authorities.names(text)) == [
+        "15 U.S.C. § 1692g(a)(3)",
+        "Iowa Code § 554.2725",
+        "Iowa Code § 614.1(5)",
+    ]
 
 
 def test_other_answers_have_no_unchecked_law(api: Api, desk: Desk) -> None:

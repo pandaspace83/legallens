@@ -84,7 +84,7 @@ export async function streamAnswer(
 }
 
 export const GENERAL_ANSWER =
-  'In Iowa, the limit for a claim on a written contract is generally ten years, and five years for an oral one. See Iowa Code § 614.1.\n\nThe time usually starts when the contract is broken. Some claims, such as a sale of goods, have their own shorter limit.'
+  'In Iowa, the limit for a claim on a written contract is generally ten years, and five years for an oral one. See Iowa Code § 614.1.\n\nThe time usually starts when the contract is broken. Some claims, such as unpaid rent, have their own shorter limit.'
 export const GENERAL_LAW = ['Iowa Code § 614.1']
 
 /** A general answer, as the desktop backend streams it: run.started → intent → status → token… → done. */
