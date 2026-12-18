@@ -47,6 +47,10 @@ class Settings(BaseSettings):
     # Defaults to <repo>/frontend/dist when that folder exists; the API alone runs without it.
     frontend_dir: Path | None = None
 
+    # The desktop app's one document folder (DEC-110, DEC-114); defaults to ~/LegalLens Documents. Never a folder that
+    # can sync to a cloud drive: start-up refuses it.
+    documents_dir: Path | None = None
+
     # Uploads
     scanner: Literal["clamd", "none"] = "clamd"
     clamd_socket: Path = Path("/opt/homebrew/var/run/clamav/clamd.sock")
@@ -166,6 +170,10 @@ class Settings(BaseSettings):
     @property
     def files_dir(self) -> Path:
         return self.data_dir / "files"
+
+    @property
+    def documents_path(self) -> Path:
+        return (self.documents_dir or Path.home() / "LegalLens Documents").expanduser()
 
     @property
     def quarantine_dir(self) -> Path:

@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import Field
 
-from legallens.schemas.common import BBox, ErrorInfo, ResponseModel, Timestamp
+from legallens.schemas.common import BBox, ErrorInfo, RequestModel, ResponseModel, Timestamp
 
 Origin = Literal["client", "other_party"]
 DocumentStatus = Literal["queued", "processing", "ready", "failed", "quarantined"]
@@ -75,6 +75,26 @@ class UploadAccepted(ResponseModel):
     document_id: str
     job_id: str
     status: Literal["queued"] = "queued"
+
+
+class FolderFileIn(RequestModel):
+    path: str = Field(min_length=1, max_length=4096, description="As listed: relative to the folder.")
+    origin: Origin
+
+
+class FolderFileOut(ResponseModel):
+    path: str
+    size_bytes: int
+    modified_at: Timestamp
+
+
+class DocumentFolderOut(ResponseModel):
+    """The desktop app's document folder (DEC-110)."""
+
+    folder: str
+    files: list[FolderFileOut]
+    skipped: int  # links, other file types and unreadable subfolders, which can't be added
+    truncated: bool  # more files than one listing shows
 
 
 class Block(ResponseModel):

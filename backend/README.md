@@ -120,7 +120,7 @@ That folder holds:
 
 Override it with `LEGALLENS_DATA_DIR`. **Don't point it at a cloud-synced folder.** On this Mac, the Desktop syncs to iCloud.
 
-`LEGALLENS_APP_MODE=desktop` (DEC-108, still being built: [DESKTOP_TODO.md](../DESKTOP_TODO.md)) uses its own data folder, `LegalLens-desktop`, and shares the downloaded models and the Claude spend ledger with the web app. Sign-in is real by default there, and the app refuses to start with a setting that would expose it or send document text off this Mac.
+`LEGALLENS_APP_MODE=desktop` (DEC-108, still being built: [DESKTOP_TODO.md](../DESKTOP_TODO.md)) uses its own data folder, `LegalLens-desktop`, and shares the downloaded models and the Claude spend ledger with the web app. Sign-in is real by default there, and the app refuses to start with a setting that would expose it or send document text off this Mac. It reads documents only from `~/LegalLens Documents` (or `LEGALLENS_DOCUMENTS_DIR`); the upload route is off.
 
 Settings are `LEGALLENS_*` environment variables, or a `.env` file; see [`.env.example`](.env.example).
 
