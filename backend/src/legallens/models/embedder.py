@@ -18,6 +18,7 @@ import httpx
 
 from legallens.config import Settings
 from legallens.models import hf
+from legallens.startup import is_this_computer
 
 _WORD = re.compile(r"[a-z0-9]+")
 
@@ -72,7 +73,7 @@ class OllamaEmbedder:
     kind = "ollama"
 
     def __init__(self, url: str, model: str, dim: int) -> None:
-        if not url.startswith(("http://127.0.0.1", "http://localhost")):
+        if not is_this_computer(url):
             raise ValueError("Ollama must run on this machine (DEC-08).")
         self.url = url.rstrip("/")
         self.model = model
@@ -80,7 +81,10 @@ class OllamaEmbedder:
         self.dim = dim
 
     def embed(self, texts: list[str]) -> list[list[float]]:
-        response = httpx.post(f"{self.url}/api/embed", json={"model": self.model, "input": texts}, timeout=120)
+        # trust_env=False: a proxy set on this computer must not receive document text.
+        response = httpx.post(
+            f"{self.url}/api/embed", json={"model": self.model, "input": texts}, timeout=120, trust_env=False
+        )
         response.raise_for_status()
         vectors: list[list[float]] = response.json()["embeddings"]
         if vectors and len(vectors[0]) != self.dim:
@@ -89,7 +93,7 @@ class OllamaEmbedder:
 
     def ping(self) -> bool:
         try:
-            return httpx.get(f"{self.url}/api/tags", timeout=2).status_code == 200
+            return httpx.get(f"{self.url}/api/tags", timeout=2, trust_env=False).status_code == 200
         except httpx.HTTPError:
             return False
 

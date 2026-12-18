@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.telemetry import TelemetryConfig
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from legallens import __version__
@@ -18,6 +19,7 @@ from legallens.db.migrate import current_revision, head_revision
 from legallens.errors import install_error_handlers
 from legallens.logging import RequestContextMiddleware, configure_logging
 from legallens.services.chat import mark_interrupted_runs
+from legallens.startup import LOCAL_HOSTS, check_startup
 from legallens.streaming.runs import RunRegistry
 
 log = logging.getLogger("legallens.app")
@@ -87,6 +89,7 @@ class RequireCsrfHeader:
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
+    check_startup(settings)
     configure_logging()
 
     @asynccontextmanager
@@ -142,6 +145,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             expose_headers=["Content-Disposition", "X-Request-ID"],
             max_age=600,
         )
+    if settings.app_mode == "desktop":
+        # Outermost: a web page that points its own domain at 127.0.0.1 (DNS rebinding) still sends that domain as the
+        # Host, so it is refused before anything reads the request.
+        app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(LOCAL_HOSTS), www_redirect=False)
     app.include_router(api_router, prefix="/api/v1")
     # Last, so the API, /docs and /openapi.json keep their own paths.
     frontend = settings.frontend_path

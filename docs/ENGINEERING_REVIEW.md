@@ -15,8 +15,9 @@ cloud plan that are not deployed. Most large-system topics do not apply.
   of this public repository.
 - **Biggest gap: no sandbox.** Uploaded documents are parsed inside the app's own process. A malicious PDF that breaks
   the parser would have the app's access. Before personal or other people's documents (DT-6).
-- **No Host header check.** A web page you visit could try to reach the local API under another name (DNS rebinding).
-  Add it with the desktop start-up guards (DT-1.4).
+- **Host header check: desktop mode only** (DT-1.4, done 2026-12-18). Without it, a web page you visit could try to reach
+  the local API under another name (DNS rebinding). The web app run locally still has no check; with dev sign-in, which
+  accepts any password, that matters. Needed before the web app holds anything but synthetic documents.
 - **Backups and encryption exist but are off until you act.** `legallens db encrypt` and `legallens backup create` are
   manual, and nothing is scheduled or warns when a backup is old.
 
@@ -70,7 +71,7 @@ cloud plan that are not deployed. Most large-system topics do not apply.
 | SLOs, SLIs, error budgets, distributed tracing, on-call | Not applicable | No service promised to anyone (DEC-97). |
 | **8. Security** | | |
 | SQL injection, XSS, CSRF | Done | Bound queries, React escaping, a content security policy, SameSite cookie and a required header. |
-| SSRF | Done | Nothing fetches an address taken from a document; the only outside host is tested. |
+| SSRF | Done | Nothing fetches an address taken from a document; the only outside host is tested. Local model calls ignore any web proxy (fixed 2026-12-18). |
 | Secrets management | Done | Keys from the environment or Keychain; gitleaks in the hook, CI and over the whole history (clean, 113 commits). |
 | IAM, OAuth, JWT rotation | Not applicable | One account, password and authenticator code, server-side sessions. |
 | TLS, encryption in transit | Done | Local by default; `serve --https`; the Claude SDK uses TLS. |
@@ -98,7 +99,7 @@ cloud plan that are not deployed. Most large-system topics do not apply.
 | One model gateway, spending cap, record per call | Done | `models/llm.py`, `models/spend.py` |
 | Prompts versioned and scored on a golden set | Done | `GOLDEN_*.md`, `golden_baseline.json` |
 | Containers: non-root | Done; read-only root, limits, secrets as files not yet (Azure) | Dockerfiles |
-| Settings checked at start by profile | Not yet (DT-1.4) | |
+| Settings checked at start by profile | Done for desktop mode; the cloud profile not yet (Azure) | `startup.py`, `tests/security/test_desktop_startup.py` |
 | Releases from a tag with green CI, pinned images, rollback | Not yet (Azure) | |
 | Nightly off-machine backup, restore drill | Not yet (DT-6.1) | |
 | Support bundle, support access, pre-deployment checklist | Not applicable until another person runs it (DT-7.1) | |

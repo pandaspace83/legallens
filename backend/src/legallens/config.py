@@ -129,10 +129,18 @@ class Settings(BaseSettings):
     _shared_dir: Path | None = PrivateAttr(default=None)
 
     @model_validator(mode="after")
-    def _desktop_folders(self) -> "Settings":
+    def _desktop_defaults(self) -> "Settings":
         """Desktop mode keeps its own database and files, so the web app's data is never touched. The downloaded
         models are reused (several GB), and so is the Claude spend ledger: the cap (DEC-96) is one total, and a
-        second ledger would start it again from zero. An explicit data folder is used as given."""
+        second ledger would start it again from zero. An explicit data folder is used as given.
+
+        Sign-in is real and no other origin may call the app. A value set by hand is kept, so that start-up
+        refuses it by name (startup.py) instead of quietly overriding it."""
+        if self.app_mode == "desktop":
+            if "auth_mode" not in self.model_fields_set:
+                self.auth_mode = "real"
+            if "cors_origins" not in self.model_fields_set:
+                self.cors_origins = []
         if self.app_mode == "desktop" and "data_dir" not in self.model_fields_set:
             shared = self.data_dir
             self._shared_dir = shared

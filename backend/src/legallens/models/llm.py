@@ -17,6 +17,7 @@ import anthropic
 import httpx
 
 from legallens.config import Settings
+from legallens.startup import UnsafeSettings, is_this_computer
 
 
 class LLMError(Exception):
@@ -59,13 +60,18 @@ class OllamaChat:
         retries: int,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
-        if not url.startswith(("http://127.0.0.1", "http://localhost")):
+        if not is_this_computer(url):
             raise ValueError("The language model must run on this machine (DEC-08).")
         self.url = url.rstrip("/")
         self.context_tokens = context_tokens
         self.timeout = timeout
         self.retries = retries
         self.transport = transport  # tests only
+
+    def _client(self, timeout: float) -> httpx.AsyncClient:
+        """trust_env=False: otherwise a proxy set on this computer would receive the prompt, document text
+        included, even though the address is local."""
+        return httpx.AsyncClient(timeout=timeout, transport=self.transport, trust_env=False)
 
     def _body(
         self, model: str, system: str, user: str, max_tokens: int, temperature: float, stream: bool
@@ -85,7 +91,7 @@ class OllamaChat:
         # and an HTTP error (model not pulled, out of memory) won't change on a second try.
         for attempt in range(self.retries + 1):
             try:
-                async with httpx.AsyncClient(timeout=self.timeout, transport=self.transport) as client:
+                async with self._client(self.timeout) as client:
                     response = await client.post(f"{self.url}/api/chat", json=body)
                     response.raise_for_status()
                 data = response.json()
@@ -110,7 +116,7 @@ class OllamaChat:
     ) -> AsyncIterator[str]:
         body = self._body(model, system, user, max_tokens, temperature, stream=True)
         try:
-            client = httpx.AsyncClient(timeout=self.timeout, transport=self.transport)
+            client = self._client(self.timeout)
             async with client, client.stream("POST", f"{self.url}/api/chat", json=body) as response:
                 response.raise_for_status()
                 async for line in response.aiter_lines():
@@ -129,7 +135,7 @@ class OllamaChat:
         parts: list[str] = []
         tokens_in = tokens_out = 0
         try:
-            client = httpx.AsyncClient(timeout=self.timeout, transport=self.transport)
+            client = self._client(self.timeout)
             async with client, client.stream("POST", f"{self.url}/api/chat", json=body) as response:
                 response.raise_for_status()
                 async for line in response.aiter_lines():
@@ -149,7 +155,7 @@ class OllamaChat:
 
     async def ping(self) -> bool:
         try:
-            async with httpx.AsyncClient(timeout=2, transport=self.transport) as client:
+            async with self._client(2) as client:
                 return (await client.get(f"{self.url}/api/tags")).status_code == 200
         except httpx.HTTPError:
             return False
@@ -260,6 +266,8 @@ class ClaudeChat:
 
 def get_llm(settings: Settings) -> ChatModel:
     if settings.llm_provider == "claude":
+        if settings.app_mode == "desktop":  # also covers commands that never start the app, such as `jobs run`
+            raise UnsafeSettings("Desktop mode never sends document text to Claude (DEC-112).")
         from legallens.models.spend import GuardedChat, SpendGuard, SpendLedger  # spend imports this module
 
         key = settings.anthropic_api_key.get_secret_value() if settings.anthropic_api_key else None
@@ -296,7 +304,7 @@ def local_status(settings: Settings) -> tuple[bool, str]:
         detail = f"Claude · {settings.claude_model} · {dollars(spent)} of {dollars(cap)} spent"
         return spent < cap, detail if spent < cap else f"{detail}: cap reached, no further calls"
     try:
-        response = httpx.get(f"{settings.llm_url.rstrip('/')}/api/tags", timeout=2)
+        response = httpx.get(f"{settings.llm_url.rstrip('/')}/api/tags", timeout=2, trust_env=False)
         response.raise_for_status()
         pulled = {m["name"] for m in response.json().get("models", [])}
     except (httpx.HTTPError, ValueError, KeyError):

@@ -7,7 +7,8 @@ from typing import Annotated, Any
 
 import typer
 
-from legallens.config import get_settings
+from legallens.config import Settings, get_settings
+from legallens.startup import UnsafeSettings, check_startup
 
 app = typer.Typer(help="LegalLens backend.", no_args_is_help=True, add_completion=False)
 db_app = typer.Typer(help="Database migrations.", no_args_is_help=True)
@@ -16,6 +17,15 @@ audit_app = typer.Typer(help="Audit log.", no_args_is_help=True)
 app.add_typer(db_app, name="db")
 app.add_typer(jobs_app, name="jobs")
 app.add_typer(audit_app, name="audit")
+
+
+def _refuse_unsafe(settings: Settings) -> None:
+    """The reasons in plain words, not a traceback."""
+    try:
+        check_startup(settings)
+    except UnsafeSettings as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from exc
 
 
 @app.command()
@@ -38,6 +48,7 @@ def serve(
         get_settings.cache_clear()
 
     settings = get_settings()
+    _refuse_unsafe(settings)
     tls: dict[str, Any] = {}
     if https:
         from legallens.tls import ensure_certificate
@@ -91,6 +102,7 @@ def worker() -> None:
 
     configure_logging()
     settings = get_settings()
+    _refuse_unsafe(settings)
     settings.ensure_dirs()
     database = Database(settings.db_path)
     stop = threading.Event()
