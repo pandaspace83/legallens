@@ -1,0 +1,123 @@
+# LegalLens desktop mode: step by step
+
+> **Status:** Draft 2026-12-18, waiting for a go-ahead on DT-0. Nothing here is built yet.
+> IDs: `DT-<phase>.<n>`. Decisions: DEC-108 (one codebase, a mode switch), DEC-109 (Mac app, own window), DEC-110 (one
+> document folder), DEC-111 (local search models), DEC-112 (document text stays on the Mac) in [IDEAS.md](IDEAS.md).
+
+## What it is
+
+LegalLens as a Mac app in its own window. It takes in documents from one folder, answers from them with local models,
+and can ask Claude general questions that carry no document text. The iPhone and cloud plans keep working from the same
+code, with desktop mode off.
+
+| | Today (web, iPhone, cloud) | Desktop mode |
+|---|---|---|
+| Opens in | A browser, or the iPhone app | Its own window on the Mac |
+| Documents come from | The Upload button | One folder |
+| Answers, summaries, drafts | Ollama, or Claude when switched on | Ollama only |
+| Claude | Off, or reads passages | General questions only, as typed |
+| Search, OCR, malware scan | Local | Local, unchanged |
+
+## How we work
+
+- One step at a time, each on its own branch with the fast suite green. With desktop mode off, every existing test
+  passes unchanged; that is the proof that the other versions are left as they are.
+- A step that calls Claude states its cost first and waits for a yes (DEC-96, DEC-103).
+- Synthetic documents only until DT-6 is done.
+
+## DT-0: Confirm the choices (nothing is built)
+
+- [ ] **DT-0.1 The window: `pywebview`.** One new Python dependency (BSD license) that shows the existing app in a
+      native Mac window. Chosen over Electron or Tauri, which add a second toolchain, and over a Swift shell, which
+      would have to start and stop the Python backend itself.
+- [ ] **DT-0.2 The folder: `~/LegalLens Documents`,** changeable in Settings. Desktop, Documents and iCloud folders are
+      refused, because they can sync to a cloud drive (the same rule as the database, DEC-08).
+- [ ] **DT-0.3 Adding is a choice, not automatic.** The app lists what is in the folder; the lawyer picks files, the
+      matter, and whether each came from the client or the other side (DEC-59). Automatic intake would have to guess both.
+- [ ] **DT-0.4 General questions are a separate mode, never automatic.** The lawyer picks *General* in the prompt bar.
+      *Auto* never routes to Claude, so a question about a document can't reach it by mistake.
+- [ ] **DT-0.5 Two model downloads, about 6.7 GB.** Ask uses `qwen2.5:7b-instruct` (about 4.7 GB) and
+      `llama3.2:3b` (about 2 GB). Neither is on this Mac now; only the 14B is.
+
+## DT-1: The switch
+
+- [ ] **DT-1.1 Tag `main`** before any change, so there is a fixed point to return to.
+- [ ] **DT-1.2 `LEGALLENS_APP_MODE` = `web` (default) or `desktop`.** The frontend learns the mode from `/me`. *Check:*
+      the full fast suite passes with no test edited.
+- [ ] **DT-1.3 Desktop mode keeps its own data folder,** so today's database is untouched. It reuses the search models
+      already downloaded (4.9 GB).
+- [ ] **DT-1.4 Unsafe settings stop the app from starting** in desktop mode: an address other than 127.0.0.1,
+      `llm_provider=claude` (which would send passages), cross-origin access, or dev sign-in. *Check:* one test each.
+
+## DT-2: The document folder
+
+- [ ] **DT-2.1 Backend:** list the folder, and add a chosen file through the existing `accept_file` path, so the type
+      check, size limits, duplicate check and malware scan all still apply.
+- [ ] **DT-2.2 Nothing outside the folder is readable.** Paths are resolved and checked; links that point outside,
+      hidden files and anything that isn't a regular file are refused. The upload route answers 403 in desktop mode.
+      *Check:* tests for `../`, absolute paths, a link to a file outside, a link to a folder outside, and a file swapped
+      for a link between listing and reading.
+- [ ] **DT-2.3 Frontend:** an *Add from folder* dialog replaces the upload dialog. All seven places that open it today
+      go through one store, so they change together.
+- [ ] **DT-2.4 Honest deletion.** Deleting a document removes LegalLens's copy and everything made from it (DEC-58), but
+      the lawyer's original stays in the folder. The dialog says so and offers to show it in Finder.
+
+**Limit to know about:** LegalLens enforces this rule itself; macOS does not. The app's code never opens documents from
+elsewhere, but the process still has the Mac user's own permissions. An OS-level sandbox is DT-7.3.
+
+## DT-3: General questions to Claude
+
+- [ ] **DT-3.1 A separate path that can't carry document text.** Its one function takes the typed question and nothing
+      else: no passages, history, file names or matter details. `get_llm` always returns the local model in desktop
+      mode. The spend guard covers this path too.
+- [ ] **DT-3.2 The proof.** Put marker words in test documents, run every feature, record everything sent toward
+      Anthropic, and fail if a marker, file name or matter name appears. *Check:* the test also fails when a leak is
+      added on purpose.
+- [ ] **DT-3.3 *General* mode in the prompt bar.** Off until an API key is set. It shows "This question is sent to
+      Anthropic exactly as you typed it. Leave out client names and details."
+- [ ] **DT-3.4 The answer is marked** "General answer from Claude, not from your documents". It has no citations, is
+      never used as a source for an answer, summary or draft, and any case or statute it names is flagged as unchecked.
+- [ ] **DT-3.5 One real question** on Haiku, after a yes to the stated cost. *Check:* the recorded cost matches the
+      console.
+
+## DT-4: The window
+
+- [ ] **DT-4.1 `legallens desktop`** starts the server and worker on a free local port, opens the window, and stops both
+      when it closes. A second launch brings the first window forward, because SQLite allows one writer.
+- [ ] **DT-4.2 Word export** opens the Mac's Save dialog (browser-style downloads don't work in this window by default).
+- [ ] **DT-4.3 Start-up checks in plain words:** Ollama not running, a model missing, ClamAV stopped, or the database
+      needing an update, each with what to do. ClamAV is stopped on this Mac today, and documents are refused without it.
+- [ ] **DT-4.4 `LegalLens.app`** to double-click, with the icon, for this Mac. *Check:* the window opens, shows a PDF
+      with a highlighted citation, and prints nothing to a terminal.
+
+## DT-5: Words on screen
+
+- [ ] **DT-5.1** "Where your data goes", the agreement screen, the local-only badge and the first-run guide describe
+      desktop mode correctly. The agreement wording gets a new version (DEC-105).
+
+## DT-6: Before the first personal document
+
+- [ ] **DT-6.1** Real sign-in, database and file encryption on, and a backup restored successfully.
+- [ ] **DT-6.2** Golden sets on the local models in desktop mode, no lower than `golden_baseline.json`.
+- [ ] **DT-6.3** A security and privacy review (Opus), including `docs/ENGINEERING_REVIEW.md` from the engineering
+      checklist.
+- [ ] **DT-6.4** Amend DEC-73 and DEC-95 to say which real documents desktop mode may hold.
+
+## DT-7: Later, only if wanted
+
+- [ ] **DT-7.1 Another Mac.** Needs Apple silicon, Ollama, ClamAV and about 20 GB for the models and libraries.
+- [ ] **DT-7.2 A signed installer,** so another Mac opens it without a security warning. Needs the Apple Developer
+      Program ($99 a year, DEC-98).
+- [ ] **DT-7.3 The macOS sandbox,** so the system also enforces the one-folder rule.
+
+## Risks
+
+- **Speed.** A 10-page summary took about 11 minutes on the 14B model, and this Mac has 16 GB of memory. If that is too
+  slow, use the 7B for short summaries too and let the golden set judge the quality.
+- **Typed details.** LegalLens can keep documents from Claude, but not what a lawyer types into a general question. It
+  warns; it can't reliably detect client details.
+- **General answers can be wrong.** Claude may name a case that doesn't exist, hence DT-3.4.
+
+## Which model for which step
+
+Opus for DT-1.4, DT-2.2, DT-3.1, DT-3.2 and DT-6.3. Sonnet for the rest.
