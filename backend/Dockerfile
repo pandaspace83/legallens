@@ -1,5 +1,5 @@
 # Build stage: install the locked dependencies with uv. Python 3.13 and uv 0.12 match pyproject.toml.
-FROM python:3.13.9-slim-bookworm AS builder
+FROM python:3.15.3-slim-bookworm AS builder
 COPY --from=ghcr.io/astral-sh/uv:0.12.5 /uv /usr/local/bin/uv
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=never
 WORKDIR /app
@@ -12,7 +12,7 @@ COPY src ./src
 RUN uv sync --frozen --no-dev
 
 # Runtime stage: no uv, no compiler. Tesseract is the OCR engine (ingestion/ocr.py runs it as a program).
-FROM python:3.13.9-slim-bookworm
+FROM python:3.15.3-slim-bookworm
 RUN apt-get update \
     && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-eng libglib2.0-0 libgomp1 \
     && rm -rf /var/lib/apt/lists/*
