@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# Blocks a commit that adds something that looks like a secret. Enable once per clone:
+# Blocks a commit that adds a document, data file, key or anything that looks like a secret. Enable once per clone:
 #   git config core.hooksPath scripts/githooks
-# Needs gitleaks (brew install gitleaks). Without it the hook warns and lets the commit through; CI still scans.
+# The secret scan needs gitleaks (brew install gitleaks). Without it the hook warns and lets the commit through; CI
+# still scans.
 set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+# -z gives the exact names: Git does not quote non-ASCII names and spaces do not split them.
+git diff --cached --name-only --diff-filter=ACMRT -z | xargs -0 python3 scripts/check_no_real_docs.py
 if ! command -v gitleaks >/dev/null 2>&1; then
   echo "pre-commit: gitleaks is not installed, so this commit was not scanned (brew install gitleaks)." >&2
   exit 0
 fi
-cd "$(git rev-parse --show-toplevel)"
 exec gitleaks protect --staged --config .gitleaks.toml --redact --no-banner

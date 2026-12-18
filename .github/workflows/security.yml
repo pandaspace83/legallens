@@ -1,0 +1,44 @@
+# Security scans that also run on a schedule: new vulnerabilities are published every week against packages we have
+# not changed, so the weekly run is the point. GitHub emails the owner when a scheduled run fails.
+# Nothing here deploys, holds a secret, or sends code anywhere.
+name: Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1" # Mondays 06:17 UTC
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  workflows:
+    name: Workflow scan (zizmor)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+      - name: zizmor, an exact version
+        env:
+          GH_TOKEN: ${{ github.token }} # read-only; lets it check that pinned commits really exist
+        run: uvx zizmor==1.32.0 --format=github --no-progress .github
+
+  vulnerabilities:
+    name: Known vulnerabilities (OSV-Scanner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - run: scripts/osv_scan.sh

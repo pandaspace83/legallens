@@ -1,0 +1,17 @@
+# Known vulnerabilities accepted for a stated reason, each with a date to look again. Read by scripts/osv_scan.sh.
+# An entry ends on its date and the scan fails again. None are accepted today.
+#
+# [[IgnoredVulns]]
+# id = "GHSA-..."
+# effectiveUntil = 2027-01-01T00:00:00Z
+# reason = "why this is safe here, and what ends the exception"
+
+[[PackageOverrides]]
+name = "tar"
+version = "7.5.24"
+ecosystem = "npm"
+vulnerability.ignore = true
+effectiveUntil = 2027-02-01T00:00:00Z
+reason = """Developer-only: tar 7 comes from @capacitor/cli 8, which uses it to unpack its own project templates. It is in
+no shipped app or image and never reads a user's file. The fixed tar 8 comes with Capacitor 9, a major upgrade of the
+iPhone app. Look again on the end date, or when Capacitor is upgraded."""

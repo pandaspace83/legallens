@@ -571,6 +571,11 @@ Agreed as direction; none of it is built yet. The build plan comes first, as a `
   Decided 2026-12-18.
 - **DEC-115 General questions are their own mode.** *(accepted 2026-12-18)* The lawyer picks *General* in the prompt
   bar. *Auto* never routes to Claude. Decided 2026-12-18.
+- **DEC-116 The standard practices from PO Dashboard apply here.** *(accepted 2026-12-18)* CI checks the lock file,
+  Actions are pinned by commit, Dependabot proposes updates, zizmor and OSV-Scanner run on every change and weekly, and a
+  guard keeps documents, data and keys out of the repository. A known vulnerability fails the scan unless it is recorded
+  with a reason and an end date (`osv-scanner.toml`). The full report is [docs/ENGINEERING_REVIEW.md](docs/ENGINEERING_REVIEW.md).
+  Decided 2026-12-18.
 
 ---
 

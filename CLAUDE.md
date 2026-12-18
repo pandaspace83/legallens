@@ -17,6 +17,9 @@ Decisions live in [IDEAS.md](IDEAS.md) (`DEC-nn`, never renumbered). Architectur
   calls Claude, and never run it in a loop or on every change.
 - **Confidentiality.** No client or document text in logs, errors or test output (DEC-68). Every query on client data
   carries `matter_id` (DEC-53); never bypass the scope guard. Model calls go through `models/llm.py` only.
+- **Supply chain (DEC-116).** A new dependency or Action is pinned (Actions by commit SHA). `scripts/osv_scan.sh` must
+  pass; an exception needs a reason and an end date in `osv-scanner.toml`. Documents never enter Git
+  (`scripts/check_no_real_docs.py`).
 - **Git.** Commit or push only when asked. Never `git add -A` blindly: look at `git status` first.
 - **Plan first.** For a new phase or a large change, write or update a `*_TODO.md` and wait for a go-ahead.
 
