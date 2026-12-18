@@ -1,6 +1,6 @@
 # LegalLens desktop mode: step by step
 
-> **Status:** Approved 2026-12-18. DT-0 done; DT-1.1 to DT-1.3 done; DT-1.4 is next (Opus).
+> **Status:** Approved 2026-12-18. DT-0 and DT-1 done; DT-2 is next (DT-2.2 on Opus).
 > IDs: `DT-<phase>.<n>`. Decisions: DEC-108 (one codebase, a mode switch), DEC-109 (Mac app, own window), DEC-110 (one
 > document folder), DEC-111 (local search models), DEC-112 (document text stays on the Mac), DEC-113 to DEC-115 (the DT-0 choices) in [IDEAS.md](IDEAS.md).
 
@@ -48,9 +48,12 @@ code, with desktop mode off.
 - [x] **DT-1.3 Desktop mode keeps its own data folder,** so today's database is untouched. It reuses the search models
       already downloaded (4.9 GB).
       *Done: the folder is `LegalLens-desktop`. The Claude spend ledger is shared too, so the $5 stays one total.*
-- [ ] **DT-1.4 Unsafe settings stop the app from starting** in desktop mode: an address other than 127.0.0.1, a request
-      under another host name,
-      `llm_provider=claude` (which would send passages), cross-origin access, or dev sign-in. *Check:* one test each.
+- [x] **DT-1.4 Unsafe settings stop the app from starting** in desktop mode: an address other than 127.0.0.1,
+      `llm_provider=claude` (which would send passages), cross-origin access, dev sign-in, no malware scanner, or a
+      local model address that isn't this Mac. Requests under another host name are refused. *Check:* one test each.
+      *Done: `startup.py`; the model gateway refuses Claude too, for commands that never start the app. Also fixed, in
+      every mode: a web proxy set on the computer would have received the text meant for Ollama, and an address such as
+      `127.0.0.1.evil.example` counted as local.*
 
 ## DT-2: The document folder
 
