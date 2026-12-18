@@ -60,10 +60,13 @@ curl -N -b jar http://127.0.0.1:8000/api/v1/runs/<run_id>/stream     # SSE: toke
 documents may reach it (DEC-95). Keep the key in the macOS Keychain, not in a file, and export it for one shell:
 
 ```bash
-security add-generic-password -a "$USER" -s legallens-anthropic -w      # once; it prompts for the key
+security add-generic-password -U -a "$USER" -s legallens-anthropic -w   # prompts for the key; -U replaces an old one
 export LEGALLENS_ANTHROPIC_API_KEY=$(security find-generic-password -a "$USER" -s legallens-anthropic -w)
 LEGALLENS_LLM_PROVIDER=claude uv run legallens dev
 ```
+
+Create the key with its scope set to one workspace: a key for the whole organization needs a header LegalLens doesn't
+send. A key's expiry is fixed when it is created, and an expired one is refused with HTTP 401.
 
 **Spend guard (DEC-96, DEC-103).** Every Claude call is priced from the token counts the API reports and added to a
 running total in `claude_spend.db`, next to the main database in the data folder. `legallens db reset` does not touch

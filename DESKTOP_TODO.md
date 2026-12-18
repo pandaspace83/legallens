@@ -1,6 +1,7 @@
 # LegalLens desktop mode: step by step
 
-> **Status:** Approved 2026-12-18. DT-0 to DT-2 and DT-3.1 to DT-3.4 done. Next: DT-3.5, which needs a yes to its cost.
+> **Status:** Approved 2026-12-18. DT-0 to DT-2 and DT-3.1 to DT-3.4 done. DT-3.5 is asked and answered; its cost is not in the
+> console yet. Next: DT-4.
 > IDs: `DT-<phase>.<n>`. Decisions: DEC-108 (one codebase, a mode switch), DEC-109 (Mac app, own window), DEC-110 (one
 > document folder), DEC-111 (local search models), DEC-112 (document text stays on the Mac), DEC-113 to DEC-115 (the DT-0 choices) in [IDEAS.md](IDEAS.md).
 
@@ -102,6 +103,8 @@ elsewhere, but the process still has the Mac user's own permissions. An OS-level
       server a new answer stayed blank until it was finished, and an error lost its reason.*
 - [ ] **DT-3.5 One real question** on Haiku, after a yes to the stated cost. *Check:* the recorded cost matches the
       console.
+      *Asked 2026-12-18, 22:36 UTC: 338 tokens in, 544 out, recorded at $0.000306, done in 3 seconds. Eleven minutes later
+      the console showed no usage yet (it can take a few hours), so this stays open until the two are compared.*
 
 ## DT-4: The window
 
@@ -146,7 +149,9 @@ elsewhere, but the process still has the Mac user's own permissions. An OS-level
   slow, use the 7B for short summaries too and let the golden set judge the quality.
 - **Typed details.** LegalLens can keep documents from Claude, but not what a lawyer types into a general question. It
   warns; it can't reliably detect client details.
-- **General answers can be wrong.** Claude may name a case that doesn't exist, hence DT-3.4.
+- **General answers can be wrong.** Claude may name a case that doesn't exist, hence DT-3.4. The first real answer
+  (DT-3.5) was right about written contracts in Iowa (ten years) but gave sales of goods the usual four-year limit.
+  Iowa's § 554.2725 sets no period and points to chapter 614. The statute was real; what Claude said about it was not.
 
 ## Which model for which step
 

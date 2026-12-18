@@ -125,5 +125,10 @@ _STATUTE_LEAD = re.compile(r"^.*\b(?:See|Under|In|The|But|Compare|And|Also)\s+(?
 
 def names(text: str) -> list[str]:
     """Each authority the text names, once, as a reader would look it up. For showing, not for checking."""
-    found = (_STATUTE_LEAD.sub("", a.text) if a.kind == "statute" else a.text for a in find(text))
-    return list({normalise(name): name for name in found}.values())
+    named: dict[str, str] = {}
+    for a in find(text):
+        name = _STATUTE_LEAD.sub("", a.text) if a.kind == "statute" else a.text
+        while name.endswith(")") and name.count(")") > name.count("("):
+            name = name[:-1].rstrip(".,;")  # "(Iowa Code § 554.2725)" leaves its own closing bracket behind
+        named.setdefault(normalise(name), name)
+    return list(named.values())
