@@ -64,6 +64,7 @@ class AppInfo(ResponseModel):
     converter: str
     scanner: str
     llm_provider: Literal["local", "claude"]
+    app_mode: Literal["web", "desktop"]
     model_id: str | None = None
     prompt_version: str | None = None
 

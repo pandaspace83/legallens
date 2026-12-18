@@ -191,6 +191,14 @@
       },
       "AppInfo": {
         "properties": {
+          "app_mode": {
+            "enum": [
+              "web",
+              "desktop"
+            ],
+            "title": "App Mode",
+            "type": "string"
+          },
           "converter": {
             "title": "Converter",
             "type": "string"
@@ -248,7 +256,8 @@
           "embedder",
           "converter",
           "scanner",
-          "llm_provider"
+          "llm_provider",
+          "app_mode"
         ],
         "title": "AppInfo",
         "type": "object"
