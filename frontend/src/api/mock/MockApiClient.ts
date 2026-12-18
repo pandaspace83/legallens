@@ -335,14 +335,14 @@ export function createMockApiClient(): ApiClient {
 
     async listMatters() {
       await latency()
-      return [...db.matters].sort(byNewest)
+      return structuredClone([...db.matters].sort(byNewest))
     },
 
     async getMatter(matterId) {
       await latency()
       const matter = db.matters.find((m) => m.id === matterId)
       if (!matter) throw new Error('This matter doesn’t exist or was deleted.')
-      return matter
+      return structuredClone(matter)
     },
 
     async createMatter(input) {

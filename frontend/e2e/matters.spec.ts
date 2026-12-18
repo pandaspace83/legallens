@@ -37,7 +37,9 @@ test('create a matter, edit it, close it, and delete it with the typed name', as
   await edit.getByRole('button', { name: 'Next' }).click()
   await edit.getByRole('button', { name: 'Next' }).click()
   await edit.getByRole('button', { name: 'Save details' }).click()
-  await expect(page.getByText('Landlord–tenant')).toBeVisible()
+  // The new value shows twice, in the details and under the matter's name in the header.
+  await expect(page.getByRole('main').getByText('Landlord–tenant')).toBeVisible()
+  await expect(page.getByRole('button', { name: /switch matter/ })).toContainText('Landlord–tenant')
 
   // Close: read-only from then on.
   await page.getByRole('button', { name: 'Close matter' }).click()
