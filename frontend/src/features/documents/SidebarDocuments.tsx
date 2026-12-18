@@ -7,6 +7,7 @@ import type { ID } from '@/api/types'
 import { DocumentIcon } from '@/components/common/DocumentIcon'
 import { StatusPill } from '@/components/common/StatusPill'
 import { IconButton } from '@/components/ui/IconButton'
+import { useDesktopMode } from '@/features/documents/useDesktopMode'
 import { useViewer } from '@/features/viewer/useViewer'
 import { cn } from '@/lib/cn'
 import { useUploadDialog } from '@/stores/ui'
@@ -19,6 +20,7 @@ export function SidebarDocuments({ matterId }: { matterId: ID }) {
   const { data: matter } = useMatter(matterId)
   const { docId, open } = useViewer()
   const showUpload = useUploadDialog((s) => s.show)
+  const desktop = useDesktopMode()
   const [expanded, setExpanded] = useState(true)
   const [showAll, setShowAll] = useState(false)
 
@@ -60,7 +62,11 @@ export function SidebarDocuments({ matterId }: { matterId: ID }) {
           <Library className="size-3.5" />
         </Link>
         {matter?.status !== 'closed' ? (
-          <IconButton label="Upload documents" size="sm" onClick={() => showUpload()}>
+          <IconButton
+            label={desktop ? 'Add from folder' : 'Upload documents'}
+            size="sm"
+            onClick={() => showUpload()}
+          >
             <Plus />
           </IconButton>
         ) : null}

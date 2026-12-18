@@ -29,19 +29,50 @@ export interface UploadInput {
   onProgress?: (fraction: number) => void
 }
 
+function useDocumentAdded(matterId: ID) {
+  const client = useQueryClient()
+  return ({ document }: { document: LegalDocument }) => {
+    client.setQueryData<LegalDocument[]>(queryKeys.documents(matterId), (all) => [
+      document,
+      ...(all ?? []),
+    ])
+    void client.invalidateQueries({ queryKey: queryKeys.matters })
+  }
+}
+
 export function useUploadDocument(matterId: ID) {
   const api = useApi()
-  const client = useQueryClient()
+  const onSuccess = useDocumentAdded(matterId)
   return useMutation({
     mutationFn: (v: UploadInput) => api.uploadDocument(matterId, v.file, v.origin, v.onProgress),
-    onSuccess: ({ document }) => {
-      client.setQueryData<LegalDocument[]>(queryKeys.documents(matterId), (all) => [
-        document,
-        ...(all ?? []),
-      ])
-      void client.invalidateQueries({ queryKey: queryKeys.matters })
-    },
+    onSuccess,
   })
+}
+
+/** The folder is read fresh each time, because files change outside LegalLens (desktop only). */
+export function useDocumentFolder() {
+  const api = useApi()
+  return useQuery({
+    queryKey: queryKeys.documentFolder,
+    queryFn: () => api.listDocumentFolder(),
+    staleTime: 0,
+    gcTime: 0,
+  })
+}
+
+export function useAddFromFolder(matterId: ID) {
+  const api = useApi()
+  const onSuccess = useDocumentAdded(matterId)
+  return useMutation({
+    mutationFn: (v: { path: string; origin: DocumentOrigin }) =>
+      api.addDocumentFromFolder(matterId, v.path, v.origin),
+    onSuccess,
+  })
+}
+
+export function useShowDocumentFolder() {
+  const api = useApi()
+  return useMutation({ mutationFn: () => api.showDocumentFolder() })
 }
 
 export function useDeletionImpact(documentId: ID | undefined) {

@@ -16,6 +16,7 @@ import {
   toCitation,
   toConversation,
   toDeletionImpact,
+  toDocumentFolder,
   toDocument,
   toDraft,
   toDraftChecks,
@@ -411,6 +412,22 @@ export function createHttpApiClient(): ApiClient {
         await request<Wire['DocumentDetailOut']>(`/documents/${accepted.document_id}`),
       )
       return { document, jobId: accepted.job_id }
+    },
+    async listDocumentFolder() {
+      return toDocumentFolder(await request<Wire['DocumentFolderOut']>('/document-folder'))
+    },
+    async addDocumentFromFolder(matterId, path, origin) {
+      const accepted = await request<Wire['UploadAccepted']>(
+        `/matters/${matterId}/documents/from-folder`,
+        { method: 'POST', body: { path, origin } },
+      )
+      const document = toDocument(
+        await request<Wire['DocumentDetailOut']>(`/documents/${accepted.document_id}`),
+      )
+      return { document, jobId: accepted.job_id }
+    },
+    async showDocumentFolder() {
+      await request('/document-folder/show', { method: 'POST' })
     },
     async getHiddenContent(documentId) {
       return toHiddenItems(

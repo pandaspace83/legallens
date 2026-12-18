@@ -35,6 +35,17 @@ import { draftToWordHtml, summaryToWordHtml, wordBlob } from '@/api/mock/exportW
 import { sha256 } from '@/lib/hash'
 import { newId } from '@/lib/ids'
 
+// What the demo's document folder holds, for desktop mode.
+const DEMO_FOLDER = {
+  folder: '/Users/you/LegalLens Documents',
+  files: [
+    { path: 'Smith/Exhibit D.pdf', sizeBytes: 182_000, modifiedAt: '2026-10-02T16:10:00.000Z' },
+    { path: 'Smith/Notice letter.docx', sizeBytes: 41_000, modifiedAt: '2026-10-01T09:30:00.000Z' },
+  ],
+  skipped: 1,
+  truncated: false,
+}
+
 // In-memory implementation of ApiClient (FE-2.2). Data lives for the session; persistence and the dev
 // panel arrive in FE-2.6. The demo MFA code is 123456.
 export function createMockApiClient(): ApiClient {
@@ -67,6 +78,46 @@ export function createMockApiClient(): ApiClient {
     const conversation = db.conversations.find((c) => c.id === id)
     if (!conversation) throw new Error('This conversation no longer exists.')
     return conversation
+  }
+
+  function addDocument(
+    matterId: ID,
+    name: string,
+    sizeBytes: number,
+    hash: string,
+    origin: LegalDocument['origin'],
+  ) {
+    if (mockControls.get().scannerOffline) {
+      throw new Error(
+        'The malware scanner isn’t responding, so uploads are paused. Nothing was stored.',
+      )
+    }
+    const kind = (name.toLowerCase().split('.').pop() ?? 'txt') as LegalDocument['kind']
+    const duplicate = db.documents.find((d) => d.matterId === matterId && d.sha256 === hash)
+    if (duplicate) throw new Error(`Already in this matter as “${duplicate.name}”.`)
+
+    const document = {
+      id: newId('doc'),
+      matterId,
+      name,
+      kind,
+      origin,
+      pages: estimatePages(kind, sizeBytes),
+      status: 'queued' as const,
+      progress: 0,
+      step: 'checking' as const,
+      stepDetail: 'Waiting to start',
+      sizeBytes,
+      sha256: hash,
+      uploadedAt: new Date().toISOString(),
+    }
+    db.documents.unshift(document)
+    const matter = db.matters.find((m) => m.id === matterId)
+    if (matter) matter.documentCount += 1
+
+    const jobId = newId('job')
+    runIngest(document, jobId, emitTo(matterId))
+    return { document: structuredClone(document), jobId }
   }
 
   function startSummary(input: {
@@ -264,7 +315,7 @@ export function createMockApiClient(): ApiClient {
 
     async getMe() {
       await latency()
-      return db.user
+      return mockControls.get().desktopMode ? { ...db.user, appMode: 'desktop' } : db.user
     },
 
     async updateLicensingStates(states) {
@@ -547,38 +598,27 @@ export function createMockApiClient(): ApiClient {
     async uploadDocument(matterId, file, origin, onProgress) {
       await latency(250, 450)
       onProgress?.(1)
-      if (mockControls.get().scannerOffline) {
-        throw new Error(
-          'The malware scanner isn’t responding, so uploads are paused. Nothing was stored.',
-        )
-      }
-      const kind = (file.name.toLowerCase().split('.').pop() ?? 'txt') as LegalDocument['kind']
       const hash = await sha256(await file.arrayBuffer())
-      const duplicate = db.documents.find((d) => d.matterId === matterId && d.sha256 === hash)
-      if (duplicate) throw new Error(`Already in this matter as “${duplicate.name}”.`)
+      return addDocument(matterId, file.name, file.size, hash, origin)
+    },
 
-      const document = {
-        id: newId('doc'),
-        matterId,
-        name: file.name,
-        kind,
-        origin,
-        pages: estimatePages(kind, file.size),
-        status: 'queued' as const,
-        progress: 0,
-        step: 'checking' as const,
-        stepDetail: 'Waiting to start',
-        sizeBytes: file.size,
-        sha256: hash,
-        uploadedAt: new Date().toISOString(),
-      }
-      db.documents.unshift(document)
-      const matter = db.matters.find((m) => m.id === matterId)
-      if (matter) matter.documentCount += 1
+    async listDocumentFolder() {
+      await latency()
+      return structuredClone(DEMO_FOLDER)
+    },
 
-      const jobId = newId('job')
-      runIngest(document, jobId, emitTo(matterId))
-      return { document: structuredClone(document), jobId }
+    async addDocumentFromFolder(matterId, path, origin) {
+      await latency(250, 450)
+      const file = DEMO_FOLDER.files.find((f) => f.path === path)
+      if (!file) throw new Error('This file isn’t in the documents folder any more.')
+      const name = path.split('/').at(-1) ?? path
+      // The demo has no bytes to hash, so the path stands in for the content.
+      const hash = await sha256(new TextEncoder().encode(path).buffer)
+      return addDocument(matterId, name, file.sizeBytes, hash, origin)
+    },
+
+    async showDocumentFolder() {
+      await latency()
     },
 
     async getHiddenContent(documentId) {

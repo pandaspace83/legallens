@@ -5,6 +5,7 @@ import { useDocuments } from '@/api/queries/documents'
 import type { ID } from '@/api/types'
 import { Button } from '@/components/ui/Button'
 import { useAsk } from '@/features/composer/useAsk'
+import { useDesktopMode } from '@/features/documents/useDesktopMode'
 import { useEngineReady } from '@/features/shell/useSystemStatus'
 import { cn } from '@/lib/cn'
 import { useSettings } from '@/stores/settings'
@@ -57,6 +58,7 @@ function Step({
 export function Onboarding({ matterId, matterName }: { matterId: ID; matterName: string }) {
   const dismiss = useSettings((s) => s.dismissOnboarding)
   const showUpload = useUploadDialog((s) => s.show)
+  const desktop = useDesktopMode()
   const { data: documents = [] } = useDocuments(matterId)
   const { data: conversations = [] } = useConversations(matterId)
   const { ask, sending } = useAsk(matterId)
@@ -102,7 +104,7 @@ export function Onboarding({ matterId, matterName }: { matterId: ID; matterName:
           detail="PDFs, Word files and emails. Each is checked, read page by page, and searched only within this matter."
           action={
             <Button size="sm" variant="primary" onClick={() => showUpload()}>
-              <UploadCloud /> Upload
+              <UploadCloud /> {desktop ? 'Add from folder' : 'Upload'}
             </Button>
           }
         />

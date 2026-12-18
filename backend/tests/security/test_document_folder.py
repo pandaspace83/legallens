@@ -260,6 +260,36 @@ def test_the_upload_route_is_off_in_desktop_mode(desk: Desk) -> None:
     assert desk.documents() == []
 
 
+def test_show_in_finder_opens_the_folder_and_nothing_else(desk: Desk, monkeypatch: pytest.MonkeyPatch) -> None:
+    ran: list[list[str]] = []
+    monkeypatch.setattr("legallens.services.folder.subprocess.run", lambda args, **_: ran.append(args))
+    # Whatever the request says, the command is the same.
+    response = desk.client.post("/api/v1/document-folder/show?path=/etc", json={"path": str(desk.outside)})
+    assert response.status_code == 204, response.text
+    assert ran == [["/usr/bin/open", "-a", "Finder", str(desk.docs)]]
+
+
+def test_show_in_finder_says_so_when_it_cannot(desk: Desk, monkeypatch: pytest.MonkeyPatch) -> None:
+    def fail(args: list[str], **_: object) -> None:
+        raise FileNotFoundError(args[0])
+
+    monkeypatch.setattr("legallens.services.folder.subprocess.run", fail)
+    response = desk.client.post("/api/v1/document-folder/show")
+    assert (response.status_code, response.json()["code"]) == (409, "finder_unavailable")
+
+    shutil.rmtree(desk.docs)
+    response = desk.client.post("/api/v1/document-folder/show")
+    assert (response.status_code, response.json()["code"]) == (409, "folder_unavailable")
+
+
+def test_show_in_finder_needs_the_app_header(desk: Desk, monkeypatch: pytest.MonkeyPatch) -> None:
+    ran: list[list[str]] = []
+    monkeypatch.setattr("legallens.services.folder.subprocess.run", lambda args, **_: ran.append(args))
+    del desk.client.headers["X-LegalLens-Request"]
+    assert desk.client.post("/api/v1/document-folder/show").status_code == 403
+    assert ran == []
+
+
 def test_the_folder_routes_are_off_in_web_mode(api: Api) -> None:
     matter = api.create_matter()["id"]
     assert api.client.get("/api/v1/document-folder").json()["code"] == "desktop_only"
@@ -267,6 +297,7 @@ def test_the_folder_routes_are_off_in_web_mode(api: Api) -> None:
         f"/api/v1/matters/{matter}/documents/from-folder", json={"path": "a.txt", "origin": "client"}
     )
     assert added.json()["code"] == "desktop_only"
+    assert api.client.post("/api/v1/document-folder/show").json()["code"] == "desktop_only"
 
 
 def test_a_long_listing_is_cut_and_says_so(desk: Desk, monkeypatch: pytest.MonkeyPatch) -> None:

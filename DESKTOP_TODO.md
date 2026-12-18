@@ -1,6 +1,6 @@
 # LegalLens desktop mode: step by step
 
-> **Status:** Approved 2026-12-18. DT-0, DT-1, DT-2.1 and DT-2.2 done; DT-2.3 is next (Sonnet).
+> **Status:** Approved 2026-12-18. DT-0, DT-1 and DT-2 done; DT-3 is next (Opus for DT-3.1 and DT-3.2).
 > IDs: `DT-<phase>.<n>`. Decisions: DEC-108 (one codebase, a mode switch), DEC-109 (Mac app, own window), DEC-110 (one
 > document folder), DEC-111 (local search models), DEC-112 (document text stays on the Mac), DEC-113 to DEC-115 (the DT-0 choices) in [IDEAS.md](IDEAS.md).
 
@@ -66,10 +66,13 @@ code, with desktop mode off.
       *Done: `services/folder.py`. Hidden files, hard links and disks mounted inside the folder are refused too.
       Subfolders are read, up to 8 deep. Start-up refuses a folder in Desktop, Documents, iCloud or another cloud drive.
       The folder is set with `LEGALLENS_DOCUMENTS_DIR` until DT-4.5.*
-- [ ] **DT-2.3 Frontend:** an *Add from folder* dialog replaces the upload dialog. All seven places that open it today
+- [x] **DT-2.3 Frontend:** an *Add from folder* dialog replaces the upload dialog. All seven places that open it today
       go through one store, so they change together.
-- [ ] **DT-2.4 Honest deletion.** Deleting a document removes LegalLens's copy and everything made from it (DEC-58), but
+      *Done: the same dialog lists the folder in desktop mode. Dropped files aren't added, and the dialog says so.*
+- [x] **DT-2.4 Honest deletion.** Deleting a document removes LegalLens's copy and everything made from it (DEC-58), but
       the lawyer's original stays in the folder. The dialog says so and offers to show it in Finder.
+      *Done: it opens the folder, not the single file (`POST /document-folder/show` takes no input). The bulk delete and
+      matter delete dialogs say originals stay, too.*
 
 **Limit to know about:** LegalLens enforces this rule itself; macOS does not. The app's code never opens documents from
 elsewhere, but the process still has the Mac user's own permissions. An OS-level sandbox is DT-7.3.
@@ -106,6 +109,7 @@ elsewhere, but the process still has the Mac user's own permissions. An OS-level
 
 - [ ] **DT-5.1** "Where your data goes", the agreement screen, the local-only badge and the first-run guide describe
       desktop mode correctly. The agreement wording gets a new version (DEC-105).
+      Also any "upload" wording left elsewhere, such as the scanner banner and the documents table.
 
 ## DT-6: Before the first personal document
 

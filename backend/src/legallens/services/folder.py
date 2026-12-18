@@ -8,6 +8,7 @@ checks or scans it (`documents.spool`), so what is scanned is what is kept.
 
 import os
 import stat
+import subprocess
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -110,6 +111,22 @@ def _root(settings: Settings) -> Iterator[int]:
         yield fd
     finally:
         os.close(fd)
+
+
+def show_in_finder(settings: Settings) -> None:
+    """Open the folder itself in a Finder window. It takes nothing from the request, so nothing else can be opened."""
+    with _root(settings):
+        pass
+    try:
+        # `-a Finder`, so a folder whose name ends like an app is shown, not launched.
+        subprocess.run(
+            ["/usr/bin/open", "-a", "Finder", str(settings.documents_path)],
+            check=True,
+            capture_output=True,
+            timeout=10,
+        )
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise ApiError(409, "finder_unavailable", "Finder couldn't open the documents folder.") from exc
 
 
 def _ordinary_file(info: os.stat_result, device: int) -> bool:

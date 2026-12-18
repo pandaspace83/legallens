@@ -123,6 +123,15 @@ export function DevPanel() {
               onChange={(v) => set({ scannerOffline: v })}
             />
             <Toggle
+              label="Desktop mode"
+              hint="The Mac app: documents come from one folder"
+              checked={controls.desktopMode}
+              onChange={(v) => {
+                mockControls.set({ desktopMode: v })
+                void client.invalidateQueries({ queryKey: queryKeys.me })
+              }}
+            />
+            <Toggle
               label="Storage almost full"
               hint="A warning, dismissible"
               checked={controls.storageLow}
