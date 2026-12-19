@@ -8,6 +8,7 @@ fails if it ever shows up here.
 import json
 import logging
 import sys
+import threading
 import time
 import uuid
 from contextvars import ContextVar
@@ -84,6 +85,16 @@ def configure_logging(level: str = "INFO") -> None:
     logging.getLogger("uvicorn.access").disabled = True
     for name in QUIET_LOGGERS:
         logging.getLogger(name).setLevel(logging.WARNING)
+
+
+def log_crashes_by_type() -> None:
+    """An unexpected error leaves its type in the log, not its message, which could quote a document."""
+
+    def crashed(kind: type[BaseException], *_: Any) -> None:
+        logging.getLogger("legallens").error("crashed", extra={"error_type": kind.__name__})
+
+    sys.excepthook = crashed
+    threading.excepthook = lambda args: crashed(args.exc_type)
 
 
 class RequestContextMiddleware:

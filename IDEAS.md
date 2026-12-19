@@ -564,11 +564,12 @@ The build plan and what is done so far are in [DESKTOP_TODO.md](DESKTOP_TODO.md)
   unchanged outside desktop mode. Decided 2026-12-18.
 - **DEC-113 The desktop window is `pywebview`.** *(accepted 2026-12-18)* It shows the existing app in a native Mac
   window from one Python dependency. Chosen over Electron or Tauri (a second toolchain) and a Swift shell (which would
-  have to start and stop the backend). Decided 2026-12-18.
+  have to start and stop the backend). Decided 2026-12-18. *As built (DT-4):* the page gets no bridge into Python and no
+  downloads. The server opens the Mac's Save and folder dialogs for a signed-in request, so the page never names a path.
 - **DEC-114 The document folder is `~/LegalLens Documents` and files are added by choice.** *(accepted 2026-12-18)* It
   can be changed in Settings; Desktop, Documents and iCloud folders are refused. The app lists what is there, and the
   lawyer picks the files, the matter and which side each came from (DEC-59). Nothing is taken in automatically.
-  Decided 2026-12-18.
+  Decided 2026-12-18. *As built (DT-4.5):* the folder is changed in Settings with the Mac's own picker.
 - **DEC-115 General questions are their own mode.** *(accepted 2026-12-18)* The lawyer picks *General* in the prompt
   bar. *Auto* never routes to Claude. Decided 2026-12-18. *As built (DT-3):* the agreement of DEC-105 has its own
   wording here, asked before the first general question instead of before using the app, since nothing else is sent.

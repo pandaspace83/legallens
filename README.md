@@ -36,6 +36,18 @@ Open **http://127.0.0.1:8000**. The API serves the built app from the same origi
 
 Sign in with `lawyer@legallens.local`, any password, then any six digits.
 
+## Run it as a Mac app (desktop mode)
+
+Its own window, its own data, real sign-in, and documents from one folder only (DEC-108 to DEC-115). Still being built:
+see [`DESKTOP_TODO.md`](DESKTOP_TODO.md). Synthetic documents only until its phase DT-6 is done.
+
+```bash
+scripts/build_mac_app.sh                  # puts LegalLens.app in ~/Applications; needs Xcode's command line tools
+```
+
+Open **LegalLens** from there. It checks what it needs first, and says what to do about anything missing, such as making
+your account. To run it from a terminal instead: `cd backend && uv run legallens desktop`.
+
 ## Run it for development
 
 ```bash

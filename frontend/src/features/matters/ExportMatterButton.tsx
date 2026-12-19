@@ -3,7 +3,6 @@ import { toast } from 'sonner'
 import { useExportMatter } from '@/api/queries/matters'
 import type { ID } from '@/api/types'
 import { Button } from '@/components/ui/Button'
-import { saveFile } from '@/lib/download'
 import { errorText } from '@/lib/errors'
 
 // Builds the matter's whole file (documents, summaries, drafts, chats) and hands it over (DEC-33). The server
@@ -25,8 +24,8 @@ export function ExportMatterButton({
       loading={exporter.isPending}
       onClick={() =>
         exporter.mutate(undefined, {
-          onSuccess: (file) => {
-            saveFile(file)
+          onSuccess: (saved) => {
+            if (!saved) return
             toast.success('Matter file exported', {
               description: 'Documents, summaries, drafts and chats, as one archive.',
             })

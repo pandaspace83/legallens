@@ -437,6 +437,17 @@ export function createHttpApiClient(): ApiClient {
     async showDocumentFolder() {
       await request('/document-folder/show', { method: 'POST' })
     },
+    async chooseDocumentFolder() {
+      return toDocumentFolder(
+        await request<Wire['DocumentFolderOut']>('/document-folder/choose', { method: 'POST' }),
+      )
+    },
+    async saveExport({ blob, filename }) {
+      const body = new FormData()
+      body.append('file', blob, filename)
+      const answer = await request<Wire['ExportSaved']>('/exports/save', { method: 'POST', body })
+      return answer.saved
+    },
     async getHiddenContent(documentId) {
       return toHiddenItems(
         await request<Wire['HiddenContentOut']>(`/documents/${documentId}/hidden-content`),

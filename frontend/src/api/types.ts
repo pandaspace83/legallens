@@ -26,6 +26,12 @@ export interface User {
   generalQuestions?: { available: boolean; agreed: boolean }
 }
 
+/** A file the server made, ready to hand over. */
+export interface ExportedFile {
+  blob: Blob
+  filename: string
+}
+
 /** The desktop app's one document folder (DEC-110): what can be added from it. */
 export interface DocumentFolder {
   /** The folder's full path on this Mac, to tell the lawyer where to put files. */

@@ -18,6 +18,7 @@ from typing import BinaryIO
 
 from legallens.config import Settings
 from legallens.errors import ApiError
+from legallens.services.dialogs import Dialogs
 
 SUPPORTED = (".pdf", ".docx", ".eml", ".msg", ".txt")
 MAX_DEPTH = 8  # subfolders below the folder itself
@@ -45,9 +46,8 @@ def _inside(path: Path, place: Path) -> bool:
     return any(p.exists() and p.samefile(place) for p in (path, *path.parents))
 
 
-def location_problem(settings: Settings) -> str | None:
-    """Why the chosen folder can't be used, or None. Says nothing about its contents."""
-    chosen = settings.documents_path
+def location_problem(settings: Settings, chosen: Path) -> str | None:
+    """Why this folder can't be used, or None. Says nothing about its contents."""
     if not chosen.is_absolute():
         return "must be a full path."
     if chosen.is_symlink():
@@ -82,7 +82,9 @@ class Listing:
 
 
 def _unavailable() -> ApiError:
-    return ApiError(409, "folder_unavailable", "The documents folder is missing or can't be opened.")
+    return ApiError(
+        409, "folder_unavailable", "The documents folder is missing or can't be opened. Choose it again in Settings."
+    )
 
 
 def _not_in_folder() -> ApiError:
@@ -101,10 +103,11 @@ def _opened(name: str | Path, flags: int, dir_fd: int | None = None) -> Iterator
 @contextmanager
 def _root(settings: Settings) -> Iterator[int]:
     # Checked on every use, not only at start: the folder can be moved or replaced while the app runs.
-    if location_problem(settings) is not None:
+    chosen = settings.documents_path
+    if location_problem(settings, chosen) is not None:
         raise _unavailable()
     try:
-        fd = os.open(settings.documents_path, _DIR)
+        fd = os.open(chosen, _DIR)
     except OSError as exc:
         raise _unavailable() from exc
     try:
@@ -127,6 +130,31 @@ def show_in_finder(settings: Settings) -> None:
         )
     except (OSError, subprocess.SubprocessError) as exc:
         raise ApiError(409, "finder_unavailable", "Finder couldn't open the documents folder.") from exc
+
+
+def choose(settings: Settings, dialogs: Dialogs) -> bool:
+    """Let the lawyer pick another folder in the Mac's own dialog. False when they cancelled. Documents already in a
+    matter are LegalLens's own copies, so they stay."""
+    if settings.documents_dir is not None:
+        raise ApiError(409, "folder_fixed", "LEGALLENS_DOCUMENTS_DIR sets the folder, so it can't be changed here.")
+    current = settings.documents_path
+    chosen = dialogs.choose_folder(current if current.is_dir() else Path.home())
+    if chosen is None:
+        return False
+    problem = location_problem(settings, chosen)
+    if problem is not None:
+        raise ApiError(422, "folder_not_allowed", f"The documents folder {problem}")
+    try:
+        with _opened(chosen, _DIR) as fd, os.scandir(fd):
+            pass
+    except OSError as exc:
+        raise _unavailable() from exc
+    # Written beside and then renamed, so a crash can't leave half a path.
+    saved = settings.documents_choice_path
+    new = saved.with_suffix(".new")
+    new.write_bytes(os.fsencode(chosen))
+    new.replace(saved)
+    return True
 
 
 def _ordinary_file(info: os.stat_result, device: int) -> bool:

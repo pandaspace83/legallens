@@ -5,7 +5,9 @@ import { useMe, useSignOut } from '@/api/queries/auth'
 import { Avatar } from '@/components/common/Avatar'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
+import { useDesktopMode } from '@/features/documents/useDesktopMode'
 import { AboutSection } from '@/features/settings/AboutSection'
+import { DocumentsFolder } from '@/features/settings/DocumentsFolder'
 import { LicensingStates } from '@/features/settings/LicensingStates'
 import { ShortcutList } from '@/features/shell/ShortcutsSheet'
 import { SystemBanner } from '@/features/shell/SystemBanner'
@@ -17,6 +19,7 @@ import { formatDuration, useSession } from '@/stores/session'
 const SECTIONS = [
   { id: 'profile', label: 'Profile' },
   { id: 'licensing', label: 'Licensing states' },
+  { id: 'folder', label: 'Documents folder', desktopOnly: true },
   { id: 'security', label: 'Security' },
   { id: 'shortcuts', label: 'Keyboard shortcuts' },
   { id: 'about', label: 'About' },
@@ -82,6 +85,7 @@ export function SettingsPage() {
   const { hash } = useLocation()
   const lock = useSession((s) => s.lock)
   const timeout = useSession((s) => s.idleTimeoutMs)
+  const desktop = useDesktopMode()
   const active = hash.slice(1) || 'profile'
 
   return (
@@ -95,7 +99,7 @@ export function SettingsPage() {
           </h1>
           <nav aria-label="Settings sections" className="sticky top-6 mt-6 hidden md:block">
             <ul className="space-y-0.5">
-              {SECTIONS.map((s) => (
+              {SECTIONS.filter((s) => desktop || !s.desktopOnly).map((s) => (
                 <li key={s.id}>
                   <a
                     href={`#${s.id}`}
@@ -150,6 +154,16 @@ export function SettingsPage() {
           >
             <LicensingStates />
           </Section>
+
+          {desktop ? (
+            <Section
+              id="folder"
+              title="Documents folder"
+              hint="LegalLens reads documents from this folder and nowhere else."
+            >
+              <DocumentsFolder />
+            </Section>
+          ) : null}
 
           <Section id="security" title="Security">
             <div className="divide-y divide-line">

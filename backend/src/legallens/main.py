@@ -95,7 +95,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         settings.ensure_dirs()
-        if settings.app_mode == "desktop":
+        if settings.app_mode == "desktop" and (settings.documents_dir or not settings.documents_choice):
+            # A folder chosen in Settings is never made here: it may be on a disk that isn't connected today.
             settings.documents_path.mkdir(mode=0o700, parents=True, exist_ok=True)
         database = Database(settings.db_path)
         if current_revision(database) != head_revision():
@@ -131,6 +132,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         telemetry=NO_TELEMETRY,
     )
     app.state.settings = settings
+    app.state.dialogs = None  # set by the desktop app once it has a window
     install_error_handlers(app)
     app.add_middleware(UploadSizeLimit, max_bytes=settings.max_upload_bytes)
     if settings.auth_mode == "real":

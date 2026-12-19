@@ -101,10 +101,13 @@ export async function send(path: string, options: RequestOptions = {}): Promise<
         ...authHeaders(),
         // A page on another origin can't add this without a CORS preflight; the real-auth server requires it on writes.
         'x-legallens-request': '1',
-        ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
+        // A form (a file) names its own type, with the boundary only the browser knows.
+        ...(body !== undefined && !(body instanceof FormData)
+          ? { 'content-type': 'application/json' }
+          : {}),
         ...headers,
       },
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body === undefined || body instanceof FormData ? body : JSON.stringify(body),
     })
   } catch (cause) {
     if (signal?.aborted) throw cause

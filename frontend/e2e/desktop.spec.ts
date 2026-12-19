@@ -93,3 +93,25 @@ test('ask Claude a general question, and see that it is not from the documents',
   expect((await axe(page)).violations).toEqual([])
   await page.screenshot({ path: 'test-results/general-data.png', fullPage: true })
 })
+
+// The folder can be changed in Settings (DEC-114). The Mac's own picker opens on the server's side; the demo fakes it.
+test('see and change the documents folder in Settings', async ({ page }) => {
+  await page.goto('/settings')
+  await expect(page.getByRole('region', { name: 'Security' })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Documents folder' })).toHaveCount(0)
+  const panel = await devPanel(page)
+  await panel.getByRole('switch', { name: 'Desktop mode' }).click()
+  await panel.getByRole('button', { name: 'Close dev panel' }).click()
+
+  const section = page.getByRole('region', { name: 'Documents folder' })
+  await expect(section.getByText('/Users/you/LegalLens Documents')).toBeVisible()
+  await section.scrollIntoViewIfNeeded()
+  await page.screenshot({ path: 'test-results/desktop-folder.png' })
+  expect((await axe(page)).violations).toEqual([])
+  await section.getByRole('button', { name: 'Choose another folder…' }).click()
+  await expect(section.getByText('/Users/you/Case files')).toBeVisible()
+  await page.setViewportSize({ width: 390, height: 844 })
+  await section.scrollIntoViewIfNeeded()
+  await page.screenshot({ path: 'test-results/desktop-folder-narrow.png' })
+  expect((await axe(page)).violations).toEqual([])
+})

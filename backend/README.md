@@ -89,6 +89,7 @@ A job whose model setting is still an Ollama name is answered by `LEGALLENS_CLAU
 
 | Command | Does |
 | --- | --- |
+| `uv run legallens desktop` | Open the Mac app in its own window (desktop mode) |
 | `uv run legallens search "notice to terminate" --matter <id>` | Print both search legs and the fused ranking |
 | `uv run legallens jobs run` | Run every queued job now, then exit |
 | `uv run legallens audit verify` | Check the audit log's hash chain |
@@ -131,7 +132,13 @@ That folder holds:
 
 Override it with `LEGALLENS_DATA_DIR`. **Don't point it at a cloud-synced folder.** On this Mac, the Desktop syncs to iCloud.
 
-`LEGALLENS_APP_MODE=desktop` (DEC-108, still being built: [DESKTOP_TODO.md](../DESKTOP_TODO.md)) uses its own data folder, `LegalLens-desktop`, and shares the downloaded models and the Claude spend ledger with the web app. Sign-in is real by default there, and the app refuses to start with a setting that would expose it or send document text off this Mac. It reads documents only from `~/LegalLens Documents` (or `LEGALLENS_DOCUMENTS_DIR`); the upload route is off.
+**Desktop mode** (`LEGALLENS_APP_MODE=desktop`, DEC-108, still being built: [DESKTOP_TODO.md](../DESKTOP_TODO.md)) uses its own data folder, `LegalLens-desktop`, and shares the downloaded models and the Claude spend ledger with the web app. Sign-in is real by default there, and the app refuses to start with a setting that would expose it or send document text off this Mac. It reads documents only from `~/LegalLens Documents`, or another folder chosen in Settings; the upload route is off.
+
+`uv run legallens desktop` opens it in its own window, and `scripts/build_mac_app.sh` makes a LegalLens.app that does the same. Both read the Claude key from the Keychain item above when the environment has none. Other commands need the mode, or they act on the web app's data:
+
+```bash
+LEGALLENS_APP_MODE=desktop uv run legallens user create --email you@example.com
+```
 
 Settings are `LEGALLENS_*` environment variables, or a `.env` file; see [`.env.example`](.env.example).
 
@@ -153,6 +160,7 @@ src/legallens/
   search/          FTS query builder, hybrid search with RRF, scope labels, pinpoints, sentence choice
   orchestrator/    the Orchestrator interface and the stub
   drafting/        placeholders, authority detection, checks, templates, .docx export
+  desktop/         the Mac app: start-up checks, one window at a time, the server on a free port, the worker, the window
   jobs/            queue, worker, handlers (ingest, summarize, draft, regenerate, export)
   streaming/       chat runs: buffered, replayable, cancellable
   samples/         synthetic documents and the dev seed

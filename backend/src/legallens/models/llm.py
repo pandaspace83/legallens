@@ -292,6 +292,25 @@ def get_llm(settings: Settings) -> ChatModel:
     )
 
 
+def missing_models(settings: Settings) -> list[str] | None:
+    """The configured models Ollama doesn't have, or None when Ollama isn't running."""
+    try:
+        response = httpx.get(f"{settings.llm_url.rstrip('/')}/api/tags", timeout=2, trust_env=False)
+        response.raise_for_status()
+        pulled = {m["name"] for m in response.json().get("models", [])}
+    except (httpx.HTTPError, ValueError, KeyError):
+        return None
+    wanted = {
+        settings.llm_rewrite_model,
+        settings.llm_answer_model,
+        settings.llm_summary_model,
+        settings.llm_summary_long_model,
+        settings.llm_draft_model,
+    }
+    have = {n.removesuffix(":latest") for n in pulled}
+    return sorted(w for w in wanted if w.removesuffix(":latest") not in have)
+
+
 def local_status(settings: Settings) -> tuple[bool, str]:
     """(ok, detail) for /health: is Ollama up, and are the configured models pulled?
 
@@ -304,21 +323,9 @@ def local_status(settings: Settings) -> tuple[bool, str]:
         spent, cap = spend_summary(settings)
         detail = f"Claude · {settings.claude_model} · {dollars(spent)} of {dollars(cap)} spent"
         return spent < cap, detail if spent < cap else f"{detail}: cap reached, no further calls"
-    try:
-        response = httpx.get(f"{settings.llm_url.rstrip('/')}/api/tags", timeout=2, trust_env=False)
-        response.raise_for_status()
-        pulled = {m["name"] for m in response.json().get("models", [])}
-    except (httpx.HTTPError, ValueError, KeyError):
+    missing = missing_models(settings)
+    if missing is None:
         return False, "Ollama is not running: answers fall back to quoted passages"
-    wanted = {
-        settings.llm_rewrite_model,
-        settings.llm_answer_model,
-        settings.llm_summary_model,
-        settings.llm_summary_long_model,
-        settings.llm_draft_model,
-    }
-    have = {n.removesuffix(":latest") for n in pulled}
-    missing = sorted(w for w in wanted if w.removesuffix(":latest") not in have)
     if missing:
         return False, f"not pulled: {', '.join(missing)}. Run `ollama pull <name>`."
     return True, f"{settings.llm_answer_model} · prompt ask-local-1"

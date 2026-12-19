@@ -42,7 +42,9 @@ def desktop_problems(settings: "Settings") -> list[str]:
     from legallens.services.folder import location_problem  # imports Settings, which imports nothing from here
 
     problems = [message for ok, message in checks if not ok]
-    folder = location_problem(settings)
+    # A folder chosen in Settings doesn't stop the app, or it couldn't be changed there. It is checked on every use.
+    chosen_in_app = settings.documents_dir is None and settings.documents_choice is not None
+    folder = None if chosen_in_app else location_problem(settings, settings.documents_path)
     return [*problems, f"LEGALLENS_DOCUMENTS_DIR {folder}"] if folder else problems
 
 

@@ -1,27 +1,46 @@
-"""E · The desktop app's document folder (DT-2, DEC-110): list it, show it, and add a file from it to a matter."""
+"""E · What only the desktop app can do: its document folder (DT-2, DEC-110), and saving an export with the Mac's own
+dialog (DT-4.2). The page never names a path on the Mac."""
 
-from fastapi import APIRouter
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Request, UploadFile
 
 from legallens.api.deps import AppSettings, CurrentUser, WriteDB, load_matter
 from legallens.api.v1.documents import accept_spooled
 from legallens.config import Settings
 from legallens.errors import ApiError
 from legallens.schemas.common import problem_responses
-from legallens.schemas.documents import DocumentFolderOut, FolderFileIn, FolderFileOut, UploadAccepted
+from legallens.schemas.documents import DocumentFolderOut, ExportSaved, FolderFileIn, FolderFileOut, UploadAccepted
+from legallens.services import dialogs as dialogs_svc
 from legallens.services import documents as svc
 from legallens.services import folder
+from legallens.services.dialogs import Dialogs
 
 router = APIRouter(tags=["E · Documents"])
 
 
 def _desktop_only(settings: Settings) -> None:
     if settings.app_mode != "desktop":
-        raise ApiError(403, "desktop_only", "Only the LegalLens desktop app reads from a folder.")
+        raise ApiError(403, "desktop_only", "Only the LegalLens desktop app can do this.")
+
+
+def _dialogs(request: Request, settings: AppSettings) -> Dialogs:
+    _desktop_only(settings)
+    if request.app.state.dialogs is None:  # `legallens serve` in desktop mode
+        raise ApiError(409, "no_window", "Open LegalLens in its own window to do this.")
+    return request.app.state.dialogs  # type: ignore[no-any-return]
+
+
+MacDialogs = Annotated[Dialogs, Depends(_dialogs)]
 
 
 @router.get("/document-folder", operation_id="listDocumentFolder", responses=problem_responses(401, 403, 409))
 def list_document_folder(me: CurrentUser, settings: AppSettings) -> DocumentFolderOut:
     _desktop_only(settings)
+    return _listing(settings)
+
+
+def _listing(settings: Settings) -> DocumentFolderOut:
     listing = folder.list_files(settings)
     return DocumentFolderOut(
         folder=str(settings.documents_path),
@@ -40,6 +59,27 @@ def list_document_folder(me: CurrentUser, settings: AppSettings) -> DocumentFold
 def show_document_folder(me: CurrentUser, settings: AppSettings) -> None:
     _desktop_only(settings)
     folder.show_in_finder(settings)
+
+
+@router.post(
+    "/document-folder/choose",
+    operation_id="chooseDocumentFolder",
+    responses=problem_responses(401, 403, 409, 422),
+)
+def choose_document_folder(me: CurrentUser, settings: AppSettings, dialogs: MacDialogs) -> DocumentFolderOut:
+    """Opens the Mac's folder picker and waits. Cancelling keeps the folder, and answers with it."""
+    folder.choose(settings, dialogs)
+    return _listing(settings)
+
+
+@router.post(
+    "/exports/save",
+    operation_id="saveExport",
+    responses=problem_responses(401, 403, 409, 415),
+)
+def save_export(file: UploadFile, me: CurrentUser, dialogs: MacDialogs) -> ExportSaved:
+    """Opens the Mac's Save dialog for an export the page has, and waits. The window can't download like a browser."""
+    return ExportSaved(saved=dialogs_svc.save_export(dialogs, file.file, file.filename or ""))
 
 
 @router.post(

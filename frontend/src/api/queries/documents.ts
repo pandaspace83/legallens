@@ -75,6 +75,15 @@ export function useShowDocumentFolder() {
   return useMutation({ mutationFn: () => api.showDocumentFolder() })
 }
 
+export function useChooseDocumentFolder() {
+  const api = useApi()
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: () => api.chooseDocumentFolder(),
+    onSuccess: (folder) => client.setQueryData(queryKeys.documentFolder, folder),
+  })
+}
+
 export function useDeletionImpact(documentId: ID | undefined) {
   const api = useApi()
   return useQuery({
