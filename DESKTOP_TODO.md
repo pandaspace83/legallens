@@ -1,7 +1,7 @@
 # LegalLens desktop mode: step by step
 
-> **Status:** Approved 2026-12-18. DT-0 to DT-5 done; the two native dialogs still need a try by hand (test checklist, section J).
-> Now: DT-6.
+> **Status:** Approved 2026-12-18. DT-0 to DT-6 done; the two native dialogs still need a try by hand (test checklist, section J).
+> DT-7 is for later.
 > IDs: `DT-<phase>.<n>`. Decisions: DEC-108 (one codebase, a mode switch), DEC-109 (Mac app, own window), DEC-110 (one
 > document folder), DEC-111 (local search models), DEC-112 (document text stays on the Mac), DEC-113 to DEC-115 (the DT-0 choices) in [IDEAS.md](IDEAS.md).
 
@@ -149,10 +149,10 @@ elsewhere, but the process still has the Mac user's own permissions. An OS-level
 
 ## DT-6: Before the first personal document
 
-- [ ] **DT-6.1** Real sign-in, database and file encryption on, and a backup restored successfully.
+- [x] **DT-6.1** Real sign-in, database and file encryption on, and a backup restored successfully.
       *Built and rehearsed on a throwaway install: encrypted from the start (DEC-117), and backups now carry what sign-in
       needs after a restore. On the owner's install (2026-12-19): encrypted, real sign-in set up, a backup made and
-      restore-tested. Open until they have signed in to the Mac app once (TC-47).*
+      restore-tested. The owner signed in the same day and saw the badge say the data is encrypted.*
 - [x] **DT-6.2** Golden sets on the local models in desktop mode, no lower than `golden_baseline.json`.
       *Run 2026-12-19 on the 7B answer model: 27/27 correct, right document and verified, 10/10 "not found", nothing
       invented; the gate passed. The test uses the web app's settings; desktop mode uses the same models and search.*
