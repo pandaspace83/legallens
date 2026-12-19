@@ -127,7 +127,7 @@ export function DevPanel() {
               hint="The Mac app: documents come from one folder"
               checked={controls.desktopMode}
               onChange={(v) => {
-                mockControls.set({ desktopMode: v })
+                set({ desktopMode: v })
                 void client.invalidateQueries({ queryKey: queryKeys.me })
               }}
             />

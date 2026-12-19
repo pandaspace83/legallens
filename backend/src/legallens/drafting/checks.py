@@ -60,7 +60,7 @@ _STATUTE_CAPTION = re.compile(
     r"§|\bU\.S\.C\.|\bC\.F\.R\.|\b(Civil|Penal|Business|Labor|Family) Code\b|\bStatutes?\b", re.I
 )
 AUTHORITY_NOTE = (
-    "Good law not checked: {names} is law you uploaded, and LegalLens has not checked whether it is still good law "
+    "Good law not checked: {names} is law you added, and LegalLens has not checked whether it is still good law "
     "(later history is not checked). Confirm it in your citator before you rely on it."
 )
 

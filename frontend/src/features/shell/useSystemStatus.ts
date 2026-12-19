@@ -15,6 +15,8 @@ export function useSystemStatus() {
     storageLow: down('storage'),
     storageDetail: part('storage')?.detail,
     version: data?.version,
+    /** Known before sign-in, unlike `useDesktopMode`. */
+    desktop: data?.appMode === 'desktop',
     components: data?.components ?? [],
     checking: isFetching,
     recheck: () => void refetch(),

@@ -76,6 +76,7 @@ def health(database: AppDatabase, settings: AppSettings) -> HealthOut:
     return HealthOut(
         status="ok" if healthy else "degraded",
         version=__version__,
+        app_mode=settings.app_mode,
         db=db_ok,
         sqlite_vec=vec_ok,
         fts5=fts_ok,

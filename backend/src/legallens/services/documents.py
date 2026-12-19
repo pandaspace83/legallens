@@ -70,7 +70,7 @@ def _pdf_pages(path: Path, settings: Settings) -> int:
         with pymupdf.open(path) as pdf:
             if pdf.needs_pass:
                 raise ApiError(
-                    422, "unreadable_file", "This PDF is password-protected. Remove the password and upload it again."
+                    422, "unreadable_file", "This PDF is password-protected. Remove the password and add it again."
                 )
             pages = pdf.page_count
     except ApiError:

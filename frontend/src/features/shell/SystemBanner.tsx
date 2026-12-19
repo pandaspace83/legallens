@@ -53,7 +53,7 @@ export function SystemBanner() {
         key: 'scanner',
         tone: 'warning',
         Icon: ShieldAlert,
-        title: 'Uploads are paused: the malware scanner isn’t responding.',
+        title: `${status.desktop ? 'Adding documents is' : 'Uploads are'} paused: the malware scanner isn’t responding.`,
         body: 'Files can’t be checked, so none are accepted until it’s back. Nothing is ever stored unchecked.',
       })
     if (status.workerDown)

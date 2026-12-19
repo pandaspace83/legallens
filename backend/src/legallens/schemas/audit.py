@@ -33,6 +33,7 @@ class ComponentHealth(ResponseModel):
 class HealthOut(ResponseModel):
     status: Literal["ok", "degraded"]
     version: str
+    app_mode: Literal["web", "desktop"]  # the sign-in page words itself before anyone is signed in
     db: ComponentHealth
     sqlite_vec: ComponentHealth
     fts5: ComponentHealth

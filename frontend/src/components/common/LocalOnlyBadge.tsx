@@ -6,7 +6,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/Popover
 
 // 'Runs locally' status with a short explainer of where data lives (FE-1.3, DEC-08, DEC-55).
 export function LocalOnlyBadge() {
-  const claude = useMe().data?.llmProvider === 'claude'
+  const me = useMe().data
+  const claude = me?.llmProvider === 'claude'
   const general = useGeneralQuestions().available
   return (
     <Popover>
@@ -57,7 +58,9 @@ export function LocalOnlyBadge() {
           </li>
           <li className="flex gap-2.5">
             <HardDrive className="mt-0.5 size-4 shrink-0 text-fg-subtle" aria-hidden />
-            Encrypted database and files on this computer
+            {me?.appMode === 'desktop' && !me.encrypted
+              ? 'Database and files on this Mac, not encrypted yet'
+              : 'Encrypted database and files on this computer'}
           </li>
           <li className="flex gap-2.5">
             <WifiOff className="mt-0.5 size-4 shrink-0 text-fg-subtle" aria-hidden />

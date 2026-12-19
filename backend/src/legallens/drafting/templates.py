@@ -280,7 +280,7 @@ def memo(
             "heading": "Brief Answer",
             "show_heading": True,
             "content": "This question can't be answered from the matter's documents until the governing authority is "
-            "uploaded. [RULE NEEDED: upload or insert authority for the main issue]",
+            "uploaded. [RULE NEEDED: add or insert authority for the main issue]",
         },
         {
             "id": "s4",
@@ -296,7 +296,7 @@ def memo(
             "heading": "Discussion",
             "show_heading": True,
             "content": "Issue 1. [PLACEHOLDER: issue]\n\n"
-            "Rule. [RULE NEEDED: upload or insert authority for issue 1]\n\n"
+            "Rule. [RULE NEEDED: add or insert authority for issue 1]\n\n"
             "Application. [PLACEHOLDER: apply the rule to the facts above]\n\nConclusion. [PLACEHOLDER: conclusion]",
         },
         {

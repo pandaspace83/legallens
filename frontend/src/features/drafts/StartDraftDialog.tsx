@@ -67,9 +67,9 @@ function Fields({ incoming, onDone }: { incoming: LegalDocument; onDone(): void 
             <BookOpen className="mt-0.5 size-4 shrink-0" aria-hidden />
             <div>
               <p>
-                A memo states law only from opinions, statutes or regulations uploaded to this
-                matter. An issue with none gets a [RULE NEEDED] block, and the brief answer says it
-                can’t be answered from the documents.
+                A memo states law only from opinions, statutes or regulations added to this matter.
+                An issue with none gets a [RULE NEEDED] block, and the brief answer says it can’t be
+                answered from the documents.
               </p>
               <button
                 type="button"

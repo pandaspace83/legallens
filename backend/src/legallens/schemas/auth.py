@@ -65,6 +65,7 @@ class AppInfo(ResponseModel):
     scanner: str
     llm_provider: Literal["local", "claude"]
     app_mode: Literal["web", "desktop"]
+    encrypted: bool  # whether the database and the stored files are encrypted on disk
     model_id: str | None = None
     prompt_version: str | None = None
 

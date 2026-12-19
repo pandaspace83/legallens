@@ -2,6 +2,7 @@ import { Loader2 } from 'lucide-react'
 import { Link } from 'react-router'
 import { useApi } from '@/api/ApiProvider'
 import { Button } from '@/components/ui/Button'
+import { useGeneralQuestions } from '@/features/composer/useGeneralQuestions'
 import { useSystemStatus } from '@/features/shell/useSystemStatus'
 import { cn } from '@/lib/cn'
 
@@ -21,6 +22,7 @@ const LABELS: Record<string, string> = {
 export function AboutSection() {
   const api = useApi()
   const status = useSystemStatus()
+  const general = useGeneralQuestions().available
 
   return (
     <div className="space-y-5">
@@ -82,7 +84,7 @@ export function AboutSection() {
         </ul>
       </div>
       <p className="text-[13px] text-fg-muted">
-        Nothing here leaves this computer.{' '}
+        {general ? 'Your documents never leave this Mac.' : 'Nothing here leaves this computer.'}{' '}
         <Link to="/settings/data" className="font-medium text-link hover:underline">
           Where your data goes
         </Link>

@@ -50,6 +50,9 @@ export function useSignOut() {
     } catch {
       // The server could not be reached: the token is gone from this device either way.
     }
-    client.clear()
+    // Everything loaded for this lawyer is forgotten. Health stays: it holds no client data, and the sign-in page
+    // needs it at once to know whether this is the Mac app.
+    client.removeQueries({ predicate: (query) => query.queryKey[0] !== 'health' })
+    client.getMutationCache().clear()
   }
 }

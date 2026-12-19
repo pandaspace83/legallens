@@ -18,6 +18,8 @@ export interface User {
   llmProvider?: 'local' | 'claude'
   /** 'desktop' is the Mac app: one document folder, and no document text leaves the Mac (DEC-112). */
   appMode?: 'web' | 'desktop'
+  /** Desktop mode: whether what is stored on this Mac is encrypted. */
+  encrypted?: boolean
   /** True until this lawyer has agreed to text going to the AI company (AS-3.5). Only with Claude on. */
   aiConsentRequired?: boolean
   /** The wording version the agreement is for; sent back when agreeing (AS-3.5). */
@@ -333,6 +335,7 @@ export interface DraftPatch {
 /** GET /health: the state of each local component. Needs no sign-in and holds no client data (Ops). */
 export interface Health {
   status: 'ok' | 'degraded'
+  appMode?: 'web' | 'desktop'
   version: string
   components: { name: string; kind: string; ok: boolean; detail?: string }[]
 }

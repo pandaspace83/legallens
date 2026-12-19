@@ -305,6 +305,7 @@ export function createMockApiClient(): ApiClient {
       ? {
           ...db.user,
           appMode: 'desktop',
+          encrypted: false,
           aiConsentVersion: 'desktop-1',
           generalQuestions: { available: true, agreed: agreedToGeneral },
         }
@@ -857,6 +858,7 @@ export function createMockApiClient(): ApiClient {
       return {
         status: components.every((x) => x.ok) ? 'ok' : 'degraded',
         version: 'mock',
+        appMode: c.desktopMode ? 'desktop' : undefined,
         components,
       }
     },

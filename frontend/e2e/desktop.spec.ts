@@ -115,3 +115,28 @@ test('see and change the documents folder in Settings', async ({ page }) => {
   await page.screenshot({ path: 'test-results/desktop-folder-narrow.png' })
   expect((await axe(page)).violations).toEqual([])
 })
+
+// DT-5.1: what the Mac app says about where data goes has to be true there.
+test('the words on screen fit the Mac app', async ({ page }) => {
+  await page.goto('/m/smith')
+  const panel = await devPanel(page)
+  await panel.getByRole('switch', { name: 'Desktop mode' }).click()
+  await panel.getByRole('button', { name: 'Close dev panel' }).click()
+
+  await page.getByRole('button', { name: 'Documents stay local' }).click()
+  await expect(page.getByText('Database and files on this Mac, not encrypted yet')).toBeVisible()
+  await page.getByRole('link', { name: /Where your data goes/ }).click()
+  await expect(page.getByRole('heading', { name: 'Stays on this Mac' })).toBeVisible()
+  await expect(page.getByText(/Backups can be made only once encryption/)).toBeVisible()
+  await expect(page.getByText(/nightly backup/)).toHaveCount(0)
+  expect((await axe(page)).violations).toEqual([])
+  await page.screenshot({ path: 'test-results/desktop-data.png', fullPage: true })
+
+  // Signing out keeps the page loaded; reloading would switch the demo back to the web app.
+  await page.getByRole('button', { name: 'Account menu' }).click()
+  await page.getByRole('menuitem', { name: 'Sign out' }).click()
+  await expect(page.getByText('Your documents stay on this Mac').first()).toBeVisible()
+  await expect(page.getByText(/nothing leaves/i)).toHaveCount(0)
+  await expect(page.getByLabel('Email')).toHaveValue('')
+  await page.screenshot({ path: 'test-results/desktop-signin.png' })
+})

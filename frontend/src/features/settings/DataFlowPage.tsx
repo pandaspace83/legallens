@@ -50,17 +50,33 @@ const NEVER = [
 const LOCAL_MODEL =
   'Answers, summaries and drafts about your documents are written on this computer. Document text is never sent to an AI company.'
 
+// The Mac app's own wording: documents come from a folder, and encryption is on only once it has been turned on.
+function desktopBody(title: string, encrypted: boolean): string | undefined {
+  if (title === 'Your documents')
+    return encrypted
+      ? 'The originals stay in your LegalLens folder. LegalLens keeps its own copy for each matter, encrypted (AES-256).'
+      : 'The originals stay in your LegalLens folder. LegalLens keeps its own copy for each matter. The copies are not encrypted yet.'
+  if (title === 'Chats, drafts and the audit log')
+    return encrypted
+      ? 'Kept in one encrypted database file on this Mac.'
+      : 'Kept in one database file on this Mac, not encrypted yet.'
+}
+
 export function DataFlowPage() {
-  const claude = useMe().data?.llmProvider === 'claude'
+  const me = useMe().data
+  const desktop = me?.appMode === 'desktop'
+  const claude = me?.llmProvider === 'claude'
   const general = useGeneralQuestions().available
-  const local = claude
-    ? LOCAL.filter((item) => item.title !== 'The AI model')
-    : general
-      ? LOCAL.map((item) => (item.title === 'The AI model' ? { ...item, body: LOCAL_MODEL } : item))
-      : LOCAL
+  const local = LOCAL.filter((item) => !claude || item.title !== 'The AI model').map((item) => {
+    if (general && item.title === 'The AI model') return { ...item, body: LOCAL_MODEL }
+    const body = desktop ? desktopBody(item.title, me.encrypted === true) : undefined
+    return body ? { ...item, body } : item
+  })
   const never = general
     ? ['Sent to any AI service, if it comes from a document', ...NEVER.slice(1)]
-    : NEVER
+    : desktop
+      ? ['Sent to any outside AI service', ...NEVER.slice(1)]
+      : NEVER
   return (
     <div className="min-h-dvh bg-app">
       <TopBar />
@@ -82,7 +98,7 @@ export function DataFlowPage() {
 
         <section className="mt-10">
           <h2 className="text-[11px] font-semibold tracking-[0.06em] text-fg-subtle uppercase">
-            Stays on this computer
+            {desktop ? 'Stays on this Mac' : 'Stays on this computer'}
           </h2>
           <ul className="mt-3 grid gap-3 sm:grid-cols-2">
             {local.map(({ Icon, title, body }) => (
@@ -152,16 +168,28 @@ export function DataFlowPage() {
           <div className="rounded-card border border-line bg-surface p-5">
             <h2 className="flex items-center gap-2 font-semibold text-fg">
               <HardDriveUpload className="size-4 text-primary" aria-hidden />{' '}
-              {general ? 'Backups' : 'The one thing that leaves'}
+              {general || desktop ? 'Backups' : 'The one thing that leaves'}
             </h2>
-            <p className="mt-3 text-[13.5px] leading-relaxed text-fg-muted">
-              A nightly backup, so a lost or broken computer doesn’t mean a lost client file. It is
-              encrypted before it leaves, under a key only you hold.
-            </p>
-            <p className="mt-3 flex items-center gap-2 text-[12.5px] text-fg-subtle">
-              <KeyRound className="size-3.5" aria-hidden /> Without your key, the backup can’t be
-              read by anyone.
-            </p>
+            {desktop ? (
+              <p className="mt-3 text-[13.5px] leading-relaxed text-fg-muted">
+                LegalLens doesn’t back anything up by itself. Until you make a backup, a lost or
+                broken Mac means lost work.{' '}
+                {me.encrypted
+                  ? 'A backup is one file, encrypted under your key. Keep a copy of the key somewhere else.'
+                  : 'Backups can be made only once encryption is turned on.'}
+              </p>
+            ) : (
+              <>
+                <p className="mt-3 text-[13.5px] leading-relaxed text-fg-muted">
+                  A nightly backup, so a lost or broken computer doesn’t mean a lost client file. It
+                  is encrypted before it leaves, under a key only you hold.
+                </p>
+                <p className="mt-3 flex items-center gap-2 text-[12.5px] text-fg-subtle">
+                  <KeyRound className="size-3.5" aria-hidden /> Without your key, the backup can’t
+                  be read by anyone.
+                </p>
+              </>
+            )}
           </div>
         </section>
       </main>

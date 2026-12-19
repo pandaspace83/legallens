@@ -1,7 +1,7 @@
 # LegalLens desktop mode: step by step
 
-> **Status:** Approved 2026-12-18. DT-0 to DT-4 done, except that DT-3.5's cost is not in the console yet and the two native dialogs
-> need a try by hand (test checklist, section J). Next: DT-5.
+> **Status:** Approved 2026-12-18. DT-0 to DT-5 done, except that DT-3.5's cost is not in the console yet and the two native dialogs
+> need a try by hand (test checklist, section J). Next: DT-6.
 > IDs: `DT-<phase>.<n>`. Decisions: DEC-108 (one codebase, a mode switch), DEC-109 (Mac app, own window), DEC-110 (one
 > document folder), DEC-111 (local search models), DEC-112 (document text stays on the Mac), DEC-113 to DEC-115 (the DT-0 choices) in [IDEAS.md](IDEAS.md).
 
@@ -131,17 +131,21 @@ elsewhere, but the process still has the Mac user's own permissions. An OS-level
       same location rules apply.
       *Done: `POST /document-folder/choose`. The page never names a path. If the chosen folder goes missing, the app still
       opens, so another can be chosen. A folder set with `LEGALLENS_DOCUMENTS_DIR` can't be changed in Settings.*
-- [ ] **DT-4.6 (proposed) A faster first question.** The first question after opening takes about 19 s before the local
-      model starts writing, and later ones about 2 s, because the search models load then. They could load during
-      sign-in instead, at the cost of 4.6 GB of memory from the start, on days without a question too.
+- [x] **DT-4.6 A faster first question.** The first question after opening took about 19 s before the local model
+      started writing, because the search models loaded then.
+      *Done: `models/warmup.py`. They load in the background from sign-in. It costs about 4.6 GB of memory from then on.
+      Load-tested on the 16 GB Mac with the real local models and synthetic documents: a question asked while the 14B
+      model was summarizing completed (45 s, cited), no health check failed, and nothing was logged as an error.
+      Memory is tight at that point (5% free, swap up to about 11 GB), so other heavy apps will feel slow. The draft
+      in that test needed no model call, so drafting with the 14B model was not load-tested.*
 
 ## DT-5: Words on screen
 
-- [ ] **DT-5.1** "Where your data goes", the agreement screen, the local-only badge and the first-run guide describe
+- [x] **DT-5.1** "Where your data goes", the agreement screen, the local-only badge and the first-run guide describe
       desktop mode correctly. The agreement wording gets a new version (DEC-105).
-      *Partly done in DT-3.3: the agreement has its own desktop wording, and the badge and "Where your data goes" are right
-      when General is available. Left: the sign-in page's "nothing leaves this computer", and the first-run guide.*
-      Also any "upload" wording left elsewhere, such as the scanner banner and the documents table.
+      *Done: also the sign-in page, "About", and the "upload" wording. The badge and "Where your data goes" now say
+      when the data isn't encrypted yet, and that backups can't be made until it is; before, they said it was always
+      encrypted. The desktop agreement's own wording (DT-3.3) didn't change, so it keeps its version.*
 
 ## DT-6: Before the first personal document
 
