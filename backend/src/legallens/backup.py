@@ -1,8 +1,9 @@
 """Backups with a tested restore (DEC-61, CL-3.3).
 
 A backup is one zip with a consistent snapshot of the encrypted database, the sealed files and a manifest of
-SHA-256 hashes. It never contains the key: the key is held by the lawyer, apart from the backup. Nothing leaves the
-machine by itself; the file is written where the owner points it.
+SHA-256 hashes. It also holds `secret.key`, which only unseals the authenticator seeds inside that database (without
+it nobody could sign in to a restored copy). It never contains the database key: the lawyer holds that, apart from the
+backup. Nothing leaves the machine by itself; the file is written where the owner points it.
 """
 
 import hashlib
@@ -77,6 +78,11 @@ def create_backup(settings: Settings, target: Path) -> dict[str, Any]:
                         zf.write(path, name)
                         members[name] = _sha256(path)
                         total += path.stat().st_size
+            seal = settings.data_dir / "secret.key"
+            if seal.exists():
+                zf.write(seal, "secret.key")
+                members["secret.key"] = _sha256(seal)
+                total += seal.stat().st_size
             manifest = {
                 "format": 1,
                 "created_at": utcnow().isoformat(),
@@ -111,6 +117,8 @@ def restore_backup(path: Path, to: Path, *, key: str | None = None) -> list[str]
                 shutil.copyfileobj(source, out)
             if _sha256(destination) != expected:
                 raise ValueError(f"{name} does not match its hash: the backup is damaged.")
+    if (to / "secret.key").exists():
+        (to / "secret.key").chmod(0o600)
     lines.append(f"{len(manifest['members'])} files match their hashes.")
     db_path = to / "legallens.db"
     if key is not None:

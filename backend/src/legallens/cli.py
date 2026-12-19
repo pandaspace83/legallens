@@ -149,6 +149,10 @@ def db_upgrade() -> None:
 
     settings = get_settings()
     settings.ensure_dirs()
+    if settings.app_mode == "desktop":
+        from legallens.db.crypto import encrypt_new_database
+
+        encrypt_new_database(settings.db_path)
     upgrade(settings.db_path, embed_dim=settings.embed_dim)
     typer.echo(f"Database is up to date: {settings.db_path}")
 
@@ -177,19 +181,30 @@ def db_reset(yes: Annotated[bool, typer.Option("--yes", help="Confirm.")] = Fals
 @db_app.command("encrypt")
 def db_encrypt() -> None:
     """Encrypt the existing database with SQLCipher (AES-256). The plain file is replaced; stop the app first."""
-    from legallens.db.convert import encrypt_database
+    from legallens.db.convert import encrypt_database, is_plain
+    from legallens.db.crypto import key_file, keychain_marker, use_keychain
 
     settings = get_settings()
+    marker = keychain_marker(settings.db_path)
+    fresh = not marker.exists() and not key_file(settings.db_path).exists()
     try:
+        if settings.app_mode == "desktop" and fresh and settings.db_path.exists() and is_plain(settings.db_path):
+            use_keychain(settings.db_path)
         counts = encrypt_database(settings.db_path, settings.embed_dim)
-    except (ValueError, FileNotFoundError) as exc:
-        raise typer.BadParameter(str(exc)) from exc
+    except Exception as exc:
+        # A marker left beside a plain database would stop it from opening.
+        if fresh and settings.db_path.exists() and is_plain(settings.db_path):
+            marker.unlink(missing_ok=True)
+        if isinstance(exc, (ValueError, FileNotFoundError)):
+            raise typer.BadParameter(str(exc)) from exc
+        raise
     from legallens.storage.files import files_key, seal_existing
 
     key = files_key(settings.db_path)
     sealed = seal_existing(settings.files_dir, key) if key is not None and settings.files_dir.exists() else 0
     typer.echo(f"Encrypted {settings.db_path}: {sum(counts.values())} rows in {len(counts)} tables, {sealed} files.")
-    typer.echo(f"The key is in {settings.db_path.parent / 'db.key'} (or set LEGALLENS_DB_KEY). Keep a copy of it:")
+    where = "your login Keychain" if marker.exists() else f"{key_file(settings.db_path)} (or set LEGALLENS_DB_KEY)"
+    typer.echo(f"The key is in {where}. Keep a copy of it (`legallens key show`):")
     typer.echo("without the key the database cannot be opened.")
 
 
@@ -352,6 +367,13 @@ def _users_database() -> tuple[Any, Any]:
 
     settings = get_settings()
     settings.ensure_dirs()
+    # The Mac app's first account may be made before the app has ever been opened.
+    if settings.app_mode == "desktop" and not settings.db_path.exists():
+        from legallens.db.crypto import encrypt_new_database
+        from legallens.db.migrate import upgrade
+
+        encrypt_new_database(settings.db_path)
+        upgrade(settings.db_path, embed_dim=settings.embed_dim)
     return settings, Database(settings.db_path)
 
 
@@ -498,6 +520,13 @@ def backup_restore(
 
     for line in restore_backup(path, to, key=key):
         typer.echo(line)
+    loose = to / "db.key"
+    if get_settings().app_mode == "desktop" and loose.exists():
+        from legallens.db.crypto import use_keychain
+
+        use_keychain(to / "legallens.db", loose.read_text().strip())
+        loose.unlink()
+        typer.echo("The key is in your login Keychain.")
 
 
 key_app = typer.Typer(help="The database key.", no_args_is_help=True)

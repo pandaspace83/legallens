@@ -8,6 +8,7 @@ from collections.abc import Callable
 from typing import Literal, Protocol
 
 from legallens.config import Settings
+from legallens.db.crypto import encrypt_new_database
 from legallens.db.migrate import upgrade
 from legallens.desktop.checks import Problem, find_problems, unsafe_settings
 from legallens.desktop.instance import Instance
@@ -59,6 +60,7 @@ def _ready(settings: Settings, screen: Screen) -> bool:
 
 def _start(settings: Settings, screen: Screen) -> LocalServer | None:
     if not settings.db_path.exists():
+        encrypt_new_database(settings.db_path)
         upgrade(settings.db_path, embed_dim=settings.embed_dim)
     if not _ready(settings, screen):
         return None

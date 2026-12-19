@@ -577,6 +577,12 @@ The build plan and what is done so far are in [DESKTOP_TODO.md](DESKTOP_TODO.md)
   Actions are pinned by commit, Dependabot proposes updates, zizmor and OSV-Scanner run on every change and weekly, and a
   guard keeps documents, data and keys out of the repository. A known vulnerability fails the scan unless it is recorded
   with a reason and an end date (`osv-scanner.toml`). The full report is [docs/ENGINEERING_REVIEW.md](docs/ENGINEERING_REVIEW.md).
+- **DEC-117 The Mac app is encrypted from the start, with its key in the Keychain.** *(accepted 2026-12-19)* A new
+  desktop database and its stored files are encrypted (DEC-57) with a random key kept in the login Keychain, so a copy
+  of the data folder is not enough to read it. A key that can't be read is an error; a new one is never made in its
+  place. Losing the Keychain entry loses the data, so the owner keeps a copy of the key (`legallens key show`) off the
+  Mac. It does not protect against a program running as the owner, which can ask the Keychain the same way. The web and
+  cloud versions are unchanged.
   Decided 2026-12-18.
 
 ---

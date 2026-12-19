@@ -140,6 +140,15 @@ Override it with `LEGALLENS_DATA_DIR`. **Don't point it at a cloud-synced folder
 LEGALLENS_APP_MODE=desktop uv run legallens user create --email you@example.com
 ```
 
+**Encryption (DEC-117).** A new desktop database is encrypted, with its key in the login Keychain (entry
+`legallens-desktop-db`). Do these once, with `LEGALLENS_APP_MODE=desktop` set for each command:
+
+```bash
+uv run legallens key show                                  # save this in a password manager, not on this Mac only
+uv run legallens backup create --to /Volumes/<drive>       # the backup never contains the key
+uv run legallens backup verify /Volumes/<drive>/<file>     # restores into a temporary folder and checks it
+```
+
 Settings are `LEGALLENS_*` environment variables, or a `.env` file; see [`.env.example`](.env.example).
 
 ## macOS notes
