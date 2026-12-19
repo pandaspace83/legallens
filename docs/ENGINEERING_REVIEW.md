@@ -10,16 +10,54 @@ cloud plan that are not deployed. Most large-system topics do not apply.
 
 ## The short version
 
-- **Done today:** 14 packages with known vulnerabilities upgraded (one developer-only exception, dated); weekly
-  vulnerability and workflow scans; Actions pinned by commit; Dependabot; a guard that keeps documents, data and keys out
-  of this public repository.
-- **Biggest gap: no sandbox.** Uploaded documents are parsed inside the app's own process. A malicious PDF that breaks
-  the parser would have the app's access. Before personal or other people's documents (DT-6).
-- **Host header check: desktop mode only** (DT-1.4, done 2026-12-18). Without it, a web page you visit could try to reach
-  the local API under another name (DNS rebinding). The web app run locally still has no check; with dev sign-in, which
-  accepts any password, that matters. Needed before the web app holds anything but synthetic documents.
-- **Backups and encryption exist but are off until you act.** `legallens db encrypt` and `legallens backup create` are
-  manual, and nothing is scheduled or warns when a backup is old.
+*Updated 2026-12-19 with the DT-6.3 security and privacy review (below).*
+
+- **The one large gap: no sandbox.** Documents are read by a process with your full access. Until DT-6.5 is built, add
+  your own documents only, not ones from the other side or from strangers.
+- **The Mac app is encrypted** from the start, with its key in the Keychain (DEC-117), and a restore was rehearsed.
+- **Backups are manual.** Nothing schedules one or warns that the last is old.
+- **The web app on this Mac still accepts any password.** Its data is encrypted on disk, but any program on this Mac can
+  sign in and read it.
+
+## DT-6.3: security and privacy review (2026-12-19)
+
+**How.** A reading of the desktop mode's code paths (network, sign-in, files, parsing, models, logs, backups, screens)
+with tests for what was changed. Not done: penetration testing, a network capture of the running app, a memory soak, a
+review of the dependencies' own code, and an outside agent audit.
+
+### Fixed in this review
+
+| Severity | Finding | Fix |
+|---|---|---|
+| High | The whole-matter export was kept as a plain zip of every document, even with encryption on | Sealed on disk; unsealed when downloaded |
+| Medium | Ollama runs "cloud" models on its own servers through the same local address, so one setting could send document text off the Mac | Desktop mode refuses a cloud model name |
+| Medium | The Mac app opened an unencrypted database | It now refuses and says how to encrypt |
+| Medium | The web app on this Mac did not check the Host header, so a web page could reach it under another name (DNS rebinding) | Checked in development when it listens on this computer only |
+| Low | A file flagged by the malware scan was kept unencrypted | Sealed |
+| Low | A crash could leave a readable copy of a document in the temporary folder | Cleared when the app starts |
+| Low | The Mac app served the API's docs page, which loads scripts from a CDN | Off in desktop mode |
+
+### Open
+
+| Severity | Finding | What to do |
+|---|---|---|
+| High | PDF, Word, email and OCR reading is not sandboxed: a file that breaks a parser gets your files, the network and the database key | DT-6.5, before documents from anyone else |
+| Medium | Web app: dev sign-in accepts any password | Real sign-in for the local web app (owner's choice) |
+| Medium | Encryption does not stop a program running as you: it can ask the Keychain for the key without a prompt | Accepted in DEC-117; the sandbox narrows it |
+| Medium | No scheduled backup and no "last backup is old" notice | Build before relying on the app |
+| Low | Downloaded models are not pinned to a version; one set of weights is in PyTorch's pickle format | Pin revisions and tags |
+| Low | A cloud model renamed locally would pass the name check | Turn cloud features off in Ollama as well |
+| Low | A password change leaves open sessions signed in; an authenticator code can be reused while it is still valid | Small changes, later |
+| Low | The app runs the code in the project folder: whatever can edit that folder gets the app's access | Ends with a packaged, signed app (DT-7) |
+| Low | No command to change the database key, and no recovery passphrase | Owner's choice |
+
+### Checked and found sound
+
+The Mac app listens on 127.0.0.1 only, on a random port, and checks the Host header. Writes need a header another site
+cannot add. Passwords are Argon2id with a code and a lockout. The only outside address is Anthropic's, for a question
+typed in General mode, and proxies are ignored. Logs hold IDs and error types, not text. Files are opened from the
+document folder without following links. The screens never render document or model text as HTML. The window shows no
+other address, gives the page no way into Python, and keeps cookies and cache in memory.
 
 ## Verdicts by theme
 
@@ -75,7 +113,7 @@ cloud plan that are not deployed. Most large-system topics do not apply.
 | Secrets management | Done | Keys from the environment or Keychain; gitleaks in the hook, CI and over the whole history (clean, 113 commits). |
 | IAM, OAuth, JWT rotation | Not applicable | One account, password and authenticator code, server-side sessions. |
 | TLS, encryption in transit | Done | Local by default; `serve --https`; the Claude SDK uses TLS. |
-| Encryption at rest | Needed now for real data (DT-6.1) | Built (SQLCipher, AES-GCM), off until switched on. FileVault is on. |
+| Encryption at rest | Done on this Mac (DT-6.1) | SQLCipher and AES-GCM; on by default in the Mac app (DEC-117). FileVault is on. |
 | **9. Data lifecycle and versioning** | | |
 | Database migrations, schema versioning | Done | Alembic; the app refuses an outdated schema. |
 | Backups, disaster recovery | Needed now for real data (DT-6.1) | Built and tested; nothing schedules it or copies it off this Mac. |
@@ -101,8 +139,8 @@ cloud plan that are not deployed. Most large-system topics do not apply.
 | Containers: non-root | Done; read-only root, limits, secrets as files not yet (Azure) | Dockerfiles |
 | Settings checked at start by profile | Done for desktop mode; the cloud profile not yet (Azure) | `startup.py`, `tests/security/test_desktop_startup.py` |
 | Releases from a tag with green CI, pinned images, rollback | Not yet (Azure) | |
-| Nightly off-machine backup, restore drill | Not yet (DT-6.1) | |
+| Nightly off-machine backup, restore drill | Restore rehearsed; nightly not yet | `backup verify`, TC-47 |
 | Support bundle, support access, pre-deployment checklist | Not applicable until another person runs it (DT-7.1) | |
 | Test record with defect log | Partly | `test-evidence/HUMAN_TEST_CHECKLIST.md`; no numbered defect log |
 | Automated accessibility check | Done | axe in the browser tests |
-| Security review on the strongest model at milestones | Scheduled | DT-6.3 |
+| Security review on the strongest model at milestones | Done 2026-12-19; agent audit not run | The section above |

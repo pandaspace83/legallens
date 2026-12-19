@@ -155,12 +155,17 @@ elsewhere, but the process still has the Mac user's own permissions. An OS-level
 - [x] **DT-6.2** Golden sets on the local models in desktop mode, no lower than `golden_baseline.json`.
       *Run 2026-12-19 on the 7B answer model: 27/27 correct, right document and verified, 10/10 "not found", nothing
       invented; the gate passed. The test uses the web app's settings; desktop mode uses the same models and search.*
-- [ ] **DT-6.3** A security and privacy review (Opus), including `docs/ENGINEERING_REVIEW.md` from the engineering
+- [x] **DT-6.3** A security and privacy review (Opus), including `docs/ENGINEERING_REVIEW.md` from the engineering
       checklist.
+      *Done 2026-12-19: seven findings fixed, one high one open (DT-6.5). Until it is built, only the owner's own
+      documents.*
 - [ ] **DT-6.4** Amend DEC-73 and DEC-95 to say which real documents desktop mode may hold.
 - [ ] **DT-6.5 Read documents in a sandbox** that fails closed: the gap named in the engineering review.
 
 ## DT-7: Later, only if wanted
+
+*Packaging (owner, 2026-12-19): once development and testing are done and the app is ready to deploy, decide together
+how to package it and write out every step (DT-7.1 to DT-7.3).*
 
 - [ ] **DT-7.1 Another Mac.** Needs Apple silicon, Ollama, ClamAV and about 20 GB for the models and libraries.
 - [ ] **DT-7.2 A signed installer,** so another Mac opens it without a security warning. Needs the Apple Developer

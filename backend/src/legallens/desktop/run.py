@@ -2,6 +2,7 @@
 
 import logging
 import os
+import shutil
 import sys
 import time
 from collections.abc import Callable
@@ -59,6 +60,9 @@ def _ready(settings: Settings, screen: Screen) -> bool:
 
 
 def _start(settings: Settings, screen: Screen) -> LocalServer | None:
+    # A crash can leave a readable copy of a document behind. Nothing else is running yet (one instance).
+    shutil.rmtree(settings.tmp_dir, ignore_errors=True)
+    settings.ensure_dirs()
     if not settings.db_path.exists():
         encrypt_new_database(settings.db_path)
         upgrade(settings.db_path, embed_dim=settings.embed_dim)

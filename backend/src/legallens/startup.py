@@ -26,6 +26,12 @@ def is_this_computer(url: str) -> bool:
         return False
 
 
+def is_cloud_model(name: str) -> bool:
+    """Ollama runs a model tagged "cloud" on its own servers, through the same local address."""
+    tag = name.rpartition(":")[2].lower()
+    return tag == "cloud" or tag.endswith("-cloud")
+
+
 def desktop_problems(settings: "Settings") -> list[str]:
     checks = [
         (settings.host == "127.0.0.1", "LEGALLENS_HOST must be 127.0.0.1: only this Mac may reach the app."),
@@ -38,6 +44,15 @@ def desktop_problems(settings: "Settings") -> list[str]:
         (settings.scanner == "clamd", "LEGALLENS_SCANNER must be clamd: every document is scanned for malware."),
         (is_this_computer(settings.llm_url), "LEGALLENS_LLM_URL must be an address on this Mac."),
         (is_this_computer(settings.ollama_url), "LEGALLENS_OLLAMA_URL must be an address on this Mac."),
+    ]
+    local_models = [
+        (name, getattr(settings, name))
+        for name in type(settings).model_fields
+        if name.startswith(("llm_", "ollama_")) and name.endswith("_model")
+    ]
+    checks += [
+        (not is_cloud_model(value), f"LEGALLENS_{name.upper()} is a cloud model: it would get your documents' text.")
+        for name, value in local_models
     ]
     from legallens.services.folder import location_problem  # imports Settings, which imports nothing from here
 
