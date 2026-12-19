@@ -7,6 +7,7 @@ from pathlib import Path
 from sqlalchemy import func, select
 
 from legallens.config import Settings
+from legallens.db.convert import is_plain
 from legallens.db.engine import Database
 from legallens.db.migrate import current_revision, head_revision
 from legallens.db.models import User
@@ -32,6 +33,12 @@ def _in_terminal(arguments: str) -> str:
 
 def _database(settings: Settings) -> Problem | None:
     try:
+        if is_plain(settings.db_path):
+            return Problem(
+                "The database isn't encrypted.",
+                f"Run this in Terminal, then check again:\n{_in_terminal('db encrypt')}",
+                blocks=True,
+            )
         database = Database(settings.db_path)
         try:
             if current_revision(database) != head_revision():

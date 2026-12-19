@@ -126,7 +126,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         version=__version__,
         summary="Local backend for LegalLens: matters, documents, chat over SSE, summaries and drafts.",
         lifespan=lifespan,
-        docs_url="/docs",
+        # The docs page loads scripts from a CDN into the app's own origin (DEC-56), so the Mac app has none.
+        docs_url=None if settings.app_mode == "desktop" else "/docs",
         redoc_url=None,
         openapi_url="/openapi.json",
         telemetry=NO_TELEMETRY,
@@ -149,7 +150,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             expose_headers=["Content-Disposition", "X-Request-ID"],
             max_age=600,
         )
-    if settings.app_mode == "desktop":
+    # Dev sign-in accepts any password, so the web app run on this computer needs the check as much as the Mac app.
+    if settings.app_mode == "desktop" or (settings.env == "dev" and settings.host in LOCAL_HOSTS):
         # Outermost: a web page that points its own domain at 127.0.0.1 (DNS rebinding) still sends that domain as the
         # Host, so it is refused before anything reads the request.
         app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(LOCAL_HOSTS), www_redirect=False)

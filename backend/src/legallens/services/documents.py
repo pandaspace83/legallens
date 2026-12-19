@@ -26,7 +26,7 @@ from legallens.jobs.queue import enqueue
 from legallens.schemas.common import ErrorInfo
 from legallens.schemas.documents import Coverage, DocumentDetailOut, DocumentOut, HiddenContentNotice
 from legallens.services import audit, events, matters
-from legallens.storage.files import open_store
+from legallens.storage.files import files_key, open_store, seal
 
 COPY_CHUNK = 1024 * 1024
 _CONTROL = re.compile(r"[\x00-\x1f\x7f]")
@@ -149,6 +149,8 @@ def accept_file(
         folder.mkdir(parents=True, exist_ok=True)
         target = folder / f"{document_id}.{file_type.ext}"
         shutil.move(str(temp_path), target)
+        if (key := files_key(settings.db_path)) is not None:
+            target.write_bytes(seal(key, target.read_bytes()))
         target.chmod(0o600)
         document.storage_path = str(target)
         document.status = "quarantined"

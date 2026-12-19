@@ -19,7 +19,7 @@ from legallens.drafting.docx_export import build
 from legallens.jobs.handlers import Handler
 from legallens.jobs.queue import JobContext, JobError, result_url
 from legallens.services import conversations, drafts, matters, summaries
-from legallens.storage.files import open_store
+from legallens.storage.files import open_store, seal
 from legallens.timeutil import iso, utcnow
 
 # In the client's file, what was asked of Claude must not read as if it came from the documents (DT-3.4).
@@ -42,11 +42,11 @@ def run(ctx: JobContext) -> dict[str, Any]:
     folder = settings.exports_dir / ctx.matter_id
     folder.mkdir(parents=True, exist_ok=True)
     target = folder / f"{ctx.job.id}.zip"
-    partial = target.with_suffix(".partial")
+    archive = io.BytesIO()  # in memory: an unfinished plain zip is never left on disk
     store = open_store(settings)
     files: list[str] = []
     ctx.progress(5, "Collecting the matter", code="exporting")
-    with ctx.read_session() as db, zipfile.ZipFile(partial, "w", zipfile.ZIP_DEFLATED) as zf:
+    with ctx.read_session() as db, zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as zf:
         matter = db.get(Matter, ctx.matter_id)
         if matter is None:
             raise JobError("matter_missing", "The matter was deleted.")
@@ -143,8 +143,12 @@ def run(ctx: JobContext) -> dict[str, Any]:
                 "files": files,
             },
         )
+    data = archive.getvalue()
+    # Sealed like the documents inside it (DEC-57); the download unseals it.
+    partial = target.with_suffix(".partial")
+    partial.touch(mode=0o600)
+    partial.write_bytes(data if store.key is None else seal(store.key, data))
     partial.replace(target)
-    target.chmod(0o600)
     return {"kind": "export", "id": ctx.job.id, "url": result_url("export", ctx.job.id, ctx.job.id)}
 
 

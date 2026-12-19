@@ -6,7 +6,6 @@ from collections.abc import AsyncIterator
 import anyio
 from fastapi import APIRouter, Header, Query, Request, Response
 from fastapi.concurrency import run_in_threadpool
-from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sse_starlette import EventSourceResponse, ServerSentEvent
 
@@ -19,6 +18,7 @@ from legallens.schemas.common import ErrorInfo, Page, problem_responses
 from legallens.schemas.jobs import JobOut, JobResult, SummaryAccepted, SummaryListItem, SummaryOut, SummaryRequest
 from legallens.services import ai_consent, events, summaries
 from legallens.services.chat import dumps
+from legallens.storage.files import files_key, unseal
 
 router = APIRouter(tags=["F · Summaries and jobs"])
 
@@ -135,10 +135,10 @@ def cancel_job(job_id: str, me: CurrentUser, db: WriteDB) -> JobOut:
 @router.get(
     "/jobs/{job_id}/file",
     operation_id="getJobFile",
-    response_class=FileResponse,
+    response_class=Response,
     responses={200: {"content": {"application/zip": {}}}, **problem_responses(401, 403, 404, 409)},
 )
-def get_job_file(job_id: str, me: CurrentUser, db: ReadDB, settings: AppSettings) -> FileResponse:
+def get_job_file(job_id: str, me: CurrentUser, db: ReadDB, settings: AppSettings) -> Response:
     """The file a finished export job produced (the matter .zip, DEC-33)."""
     job, _ = load_in_matter(db, me, Job, job_id, label="Job")
     if job.kind != "export":
@@ -148,7 +148,9 @@ def get_job_file(job_id: str, me: CurrentUser, db: ReadDB, settings: AppSettings
     path = settings.exports_dir / job.matter_id / f"{job.id}.zip"
     if not path.exists():
         raise ApiError(404, "not_found", "The export file is no longer available. Export the matter again.")
-    return FileResponse(path, media_type="application/zip", filename=f"matter-export-{job.matter_id}.zip")
+    data = unseal(files_key(settings.db_path), path.read_bytes())
+    disposition = f'attachment; filename="matter-export-{job.matter_id}.zip"'
+    return Response(data, media_type="application/zip", headers={"Content-Disposition": disposition})
 
 
 @router.get(
