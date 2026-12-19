@@ -13,7 +13,7 @@ const STATUS: Record<
   Authority['status'],
   { label: string; tone: 'success' | 'warning' | 'danger' | 'neutral' }
 > = {
-  full_text: { label: 'Full text uploaded', tone: 'success' },
+  full_text: { label: 'Full text in your documents', tone: 'success' },
   mentioned_only: { label: 'Mentioned only', tone: 'warning' },
   not_uploaded: { label: 'Not in your documents', tone: 'danger' },
   added_by_lawyer: { label: 'Added by you', tone: 'neutral' },

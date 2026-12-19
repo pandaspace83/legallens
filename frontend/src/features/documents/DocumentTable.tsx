@@ -225,7 +225,7 @@ export function DocumentTable({
               Status
             </th>
             <SortHeader
-              label="Uploaded"
+              label="Added"
               k="uploaded"
               sort={sort}
               onSort={onSort}

@@ -57,6 +57,7 @@ export function toUser(
     standInEngine: extra.app ? extra.app.orchestrator === 'stub' : undefined,
     llmProvider: extra.app?.llm_provider,
     appMode: extra.app?.app_mode,
+    encrypted: extra.app?.encrypted,
     aiConsentRequired: extra.ai_consent?.required,
     aiConsentVersion: extra.ai_consent?.version,
     generalQuestions: extra.general_questions,
@@ -511,9 +512,10 @@ export function toDraftFromListItem(wire: Wire['DraftListItem'], matterId: strin
 // ------------------------------------------------------------------ health
 
 export function toHealth(wire: Wire['HealthOut']): Health {
-  const { status, version, ...parts } = wire
+  const { status, version, app_mode, ...parts } = wire
   return {
     status,
+    appMode: app_mode,
     version,
     components: Object.entries(parts).map(([name, part]) => ({
       name,

@@ -101,7 +101,7 @@ export function Onboarding({ matterId, matterName }: { matterId: ID; matterName:
           n={2}
           done={hasDocs}
           title="Add its documents"
-          detail="PDFs, Word files and emails. Each is checked, read page by page, and searched only within this matter."
+          detail={`${desktop ? 'Put them in your LegalLens folder, then add them here. ' : ''}PDFs, Word files and emails. Each is checked, read page by page, and searched only within this matter.`}
           action={
             <Button size="sm" variant="primary" onClick={() => showUpload()}>
               <UploadCloud /> {desktop ? 'Add from folder' : 'Upload'}

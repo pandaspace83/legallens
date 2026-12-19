@@ -1,8 +1,10 @@
 import { Quote, ShieldCheck, UserCheck } from 'lucide-react'
+import { useSystemStatus } from '@/features/shell/useSystemStatus'
 import { COPY } from '@/lib/copy'
 
 // The right half of the sign-in screens: the promise, shown with a real-looking cited answer.
 export function BrandPanel() {
+  const { desktop } = useSystemStatus()
   return (
     <aside
       aria-hidden
@@ -74,8 +76,8 @@ export function BrandPanel() {
 
       <ul className="relative grid grid-cols-3 gap-6 text-[13px] text-white/75">
         <li className="flex items-start gap-2.5">
-          <ShieldCheck className="mt-0.5 size-4 shrink-0 text-white" /> Runs locally. Nothing leaves
-          this computer.
+          <ShieldCheck className="mt-0.5 size-4 shrink-0 text-white" />{' '}
+          {desktop ? `${COPY.documentsLocal}.` : 'Runs locally. Nothing leaves this computer.'}
         </li>
         <li className="flex items-start gap-2.5">
           <Quote className="mt-0.5 size-4 shrink-0 text-white" /> Every answer cited to the page and

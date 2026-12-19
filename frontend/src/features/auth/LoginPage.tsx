@@ -5,6 +5,7 @@ import { useSignIn } from '@/api/queries/auth'
 import { Button } from '@/components/ui/Button'
 import { IconButton } from '@/components/ui/IconButton'
 import { Input } from '@/components/ui/Input'
+import { useSystemStatus } from '@/features/shell/useSystemStatus'
 import { errorText } from '@/lib/errors'
 
 // Sign in with email and password; MFA follows (FE-3.1, DEC-54).
@@ -12,7 +13,10 @@ export function LoginPage() {
   const navigate = useNavigate()
   const signedOut = (useLocation().state as { signedOut?: 'idle' | 'manual' } | null)?.signedOut
   const signIn = useSignIn()
-  const [email, setEmail] = useState('shashank@pandalaw.local')
+  const { desktop } = useSystemStatus()
+  const [typed, setEmail] = useState<string>()
+  // The demo address is no use in the Mac app, where the lawyer made their own account.
+  const email = typed ?? (desktop ? '' : 'shashank@pandalaw.local')
   const [password, setPassword] = useState('')
   const [show, setShow] = useState(false)
 

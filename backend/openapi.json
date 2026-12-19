@@ -207,6 +207,10 @@
             "title": "Embedder",
             "type": "string"
           },
+          "encrypted": {
+            "title": "Encrypted",
+            "type": "boolean"
+          },
           "llm_provider": {
             "enum": [
               "local",
@@ -257,7 +261,8 @@
           "converter",
           "scanner",
           "llm_provider",
-          "app_mode"
+          "app_mode",
+          "encrypted"
         ],
         "title": "AppInfo",
         "type": "object"
@@ -2288,6 +2293,14 @@
       },
       "HealthOut": {
         "properties": {
+          "app_mode": {
+            "enum": [
+              "web",
+              "desktop"
+            ],
+            "title": "App Mode",
+            "type": "string"
+          },
           "converter": {
             "$ref": "#/components/schemas/ComponentHealth"
           },
@@ -2331,6 +2344,7 @@
         "required": [
           "status",
           "version",
+          "app_mode",
           "db",
           "sqlite_vec",
           "fts5",

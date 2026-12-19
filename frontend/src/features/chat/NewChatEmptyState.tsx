@@ -50,7 +50,7 @@ const SMITH: Suggestion[] = [
 ]
 
 const GENERIC: Suggestion[] = [
-  { Icon: FileText, question: 'Summarize the most recent document', hint: 'Newest upload' },
+  { Icon: FileText, question: 'Summarize the most recent document', hint: 'Newest document' },
   {
     Icon: CalendarClock,
     question: 'List every deadline in the documents',

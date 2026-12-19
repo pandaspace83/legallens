@@ -14,7 +14,7 @@ const MICROCOPY: Record<string, string> = {
   file_too_large:
     'This file is over the 50 MB limit. Split it, or save a smaller copy, and try again.',
   too_many_pages:
-    'This file has more pages than LegalLens can read at once. Split it and upload the parts.',
+    'This file has more pages than LegalLens can read at once. Split it and add the parts.',
   unreadable_file: 'This file couldn’t be read. If it is a scan, try a clearer copy.',
   malware_detected: 'The malware scan flagged this file, so it was not stored. Don’t open it.',
   document_not_ready: 'This document is still processing. Try again when it is ready.',
@@ -57,7 +57,7 @@ export function describeError(error: unknown): DescribedError {
 }
 
 const scannerPaused =
-  'The malware scanner isn’t responding, so uploads are paused. Nothing was stored. Try again when it is back.'
+  'The malware scanner isn’t responding, so documents can’t be added. Nothing was stored. Try again when it is back.'
 
 /** One line for a toast or an inline error, with the reference to quote when there is one. */
 export function errorText(error: unknown): string {

@@ -970,6 +970,8 @@ export interface components {
             converter: string;
             /** Embedder */
             embedder: string;
+            /** Encrypted */
+            encrypted: boolean;
             /**
              * Llm Provider
              * @enum {string}
@@ -1693,6 +1695,11 @@ export interface components {
         };
         /** HealthOut */
         HealthOut: {
+            /**
+             * App Mode
+             * @enum {string}
+             */
+            app_mode: "web" | "desktop";
             converter: components["schemas"]["ComponentHealth"];
             db: components["schemas"]["ComponentHealth"];
             embedder: components["schemas"]["ComponentHealth"];

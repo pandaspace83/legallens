@@ -6,6 +6,7 @@ export const COPY = {
   draftNotReviewed: 'AI draft · not reviewed',
   draftAdopted: 'Reviewed and adopted',
   localOnly: 'Runs locally · nothing leaves this computer',
+  documentsLocal: 'Your documents stay on this Mac',
   disclaimer: 'LegalLens can be wrong. Check every citation before you rely on it.',
   // General mode (DEC-112, DEC-115)
   generalNotice:

@@ -99,7 +99,7 @@ export function PlaceholderToken({
           <form onSubmit={(e) => submit(e, 'source')} className="mt-2">
             <p className="text-[12.5px] text-fg-muted">
               {token.kind === 'rule_needed'
-                ? 'No uploaded authority states this rule, so LegalLens won’t state it. Upload the authority, or name the one you rely on.'
+                ? 'No authority in this matter states this rule, so LegalLens won’t state it. Add the authority, or name the one you rely on.'
                 : 'No passage in your documents supports this. Name the source you rely on; it is added to the citation checklist as yours.'}{' '}
               <span className="text-fg">{token.text}</span>
             </p>

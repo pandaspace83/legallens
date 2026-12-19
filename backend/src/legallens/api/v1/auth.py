@@ -5,9 +5,10 @@ from fastapi import APIRouter, Request, Response
 from legallens import __version__
 from legallens.api.deps import AppDatabase, AppSettings, CurrentUser, WriteDB
 from legallens.config import Settings
+from legallens.db.crypto import encryption_enabled
 from legallens.db.models import AuthSession, User
 from legallens.errors import ApiError
-from legallens.models import general
+from legallens.models import general, warmup
 from legallens.schemas.auth import (
     AiConsentAccept,
     AiConsentState,
@@ -40,6 +41,7 @@ def app_info(settings: Settings) -> AppInfo:
         scanner=settings.scanner,
         llm_provider=settings.llm_provider,
         app_mode=settings.app_mode,
+        encrypted=encryption_enabled(settings.db_path),
         model_id="stub-orchestrator" if settings.orchestrator == "stub" else None,
         prompt_version="stub-0" if settings.orchestrator == "stub" else None,
     )
@@ -121,6 +123,7 @@ def verify_mfa(
     auth_service.register_success(user)
     auth_service.complete_login(db, user, session_row)
     db.commit()
+    warmup.start(settings)
     return build_me(user, session_row.expires_at, settings)
 
 
