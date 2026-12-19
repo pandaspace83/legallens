@@ -12,8 +12,7 @@ cloud plan that are not deployed. Most large-system topics do not apply.
 
 *Updated 2026-12-19 with the DT-6.3 security and privacy review (below).*
 
-- **The one large gap: no sandbox.** Documents are read by a process with your full access. Until DT-6.5 is built, add
-  your own documents only, not ones from the other side or from strangers.
+- **The Mac app reads documents in a sandbox** (DT-6.5, DEC-118). The web app does not.
 - **The Mac app is encrypted** from the start, with its key in the Keychain (DEC-117), and a restore was rehearsed.
 - **Backups are manual.** Nothing schedules one or warns that the last is old.
 - **The web app on this Mac still accepts any password.** Its data is encrypted on disk, but any program on this Mac can
@@ -41,7 +40,8 @@ review of the dependencies' own code, and an outside agent audit.
 
 | Severity | Finding | What to do |
 |---|---|---|
-| High | PDF, Word, email and OCR reading is not sandboxed: a file that breaks a parser gets your files, the network and the database key | DT-6.5, before documents from anyone else |
+| High, web app only | PDF, Word, email and OCR reading is not sandboxed there: a file that breaks a parser gets your files and the network | Use the Mac app for documents from anyone else; a container with the cloud work |
+| Low | The sandbox lets the reader see names and sizes of files (not contents), and the sandbox's own tests run on a Mac only, not in CI | Run the tests on the Mac before a release |
 | Medium | Web app: dev sign-in accepts any password | Real sign-in for the local web app (owner's choice) |
 | Medium | Encryption does not stop a program running as you: it can ask the Keychain for the key without a prompt | Accepted in DEC-117; the sandbox narrows it |
 | Medium | No scheduled backup and no "last backup is old" notice | Build before relying on the app |
@@ -132,7 +132,7 @@ other address, gives the page no way into Python, and keeps cookies and cache in
 | Dependabot security updates | **Your decision** | Off; it opens a pull request when a dependency gets an advisory |
 | Workflows read-only, no token left on disk | Done | `permissions`, `persist-credentials: false` |
 | Real documents and secrets never in Git | Done | `.gitignore`, `scripts/check_no_real_docs.py` in the hook and CI |
-| Outside files read in a sandbox that fails closed | **Not yet** (before DT-6) | ClamAV fails closed; parsing is in-process |
+| Outside files read in a sandbox that fails closed | Done in the Mac app; web app not yet (Azure) | `ingestion/reader/`, `tests/security/test_reader_sandbox.py` |
 | Document text fenced; code checks claims; a person accepts | Done | `orchestrator/local/prompts.py`, `text.py`, draft review |
 | One model gateway, spending cap, record per call | Done | `models/llm.py`, `models/spend.py` |
 | Prompts versioned and scored on a golden set | Done | `GOLDEN_*.md`, `golden_baseline.json` |

@@ -587,7 +587,12 @@ The build plan and what is done so far are in [DESKTOP_TODO.md](DESKTOP_TODO.md)
   Decided 2026-12-18.
 
 ---
-
+- **DEC-118 The Mac app reads documents in a sandbox.** *(accepted 2026-12-19)* Each file is opened by a separate,
+  short-lived process under `sandbox-exec` with everything refused unless listed: no network, no Keychain, no database
+  and none of the owner's files. It gets a copy of the one document and returns text; the worker does the rest. No
+  sandbox, or a limit of time, memory or output passed, means the document is not read. The web app reads in its own
+  process as before; a container is its answer, with the cloud work. `sandbox-exec` is marked deprecated by Apple, so
+  the app checks at start that it still works.
 ## 3. Suggested (SUG)
 
 - **SUG-01 Design the AI layer as separate steps:** For example ingest → retrieve → answer with citations → check

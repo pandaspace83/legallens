@@ -1,0 +1,26 @@
+; The reader's sandbox (DT-6.5). Everything is refused unless listed: no network, no Keychain, no other files.
+; Paths come in as parameters from sandbox.py.
+(version 1)
+(deny default)
+
+; Its own children only: Tesseract.
+(allow process-fork)
+(allow process-exec (subpath (param "PYTHON")) (subpath (param "BASE")) (subpath "/opt/homebrew/Cellar")
+  (subpath "/opt/homebrew/bin") (subpath "/opt/homebrew/opt"))
+(allow signal (target same-sandbox))
+(allow process-info* (target same-sandbox))
+(allow sysctl-read)
+
+; Names and sizes of files, not their contents: Python needs it to find its own modules.
+(allow file-read-metadata)
+(allow file-read* (literal "/")
+  (subpath "/usr/lib") (subpath "/usr/share") (subpath "/System")
+  (subpath "/private/var/db/timezone") (subpath "/private/var/db/dyld")
+  (literal "/private/etc/apache2/mime.types")
+  (literal "/dev/null") (literal "/dev/urandom") (literal "/dev/random")
+  (subpath "/opt/homebrew/Cellar") (subpath "/opt/homebrew/opt") (subpath "/opt/homebrew/lib")
+  (subpath "/opt/homebrew/share") (subpath "/opt/homebrew/bin")
+  (subpath (param "PYTHON")) (subpath (param "BASE")) (subpath (param "CODE")) (subpath (param "MODELS"))
+  (subpath (param "WORK"))
+  (literal (param "SRC")))  ; listed, to find the package; what else is in it stays unread
+(allow file-write* (subpath (param "WORK")) (literal "/dev/null"))
