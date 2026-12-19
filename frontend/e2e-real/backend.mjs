@@ -52,6 +52,7 @@ const env = {
     join(homedir(), 'Library', 'Application Support', 'LegalLens', 'models', 'docling'),
   LEGALLENS_SCANNER: clamdAlive ? 'clamd' : 'none',
   LEGALLENS_CLAMD_SOCKET: clamdSocket,
+  LEGALLENS_AUTH_MODE: 'dev', // the tests sign in that way, whatever backend/.env says
   LEGALLENS_STUB_TOKEN_DELAY_MS: '0',
   LEGALLENS_WORKER_POLL_SECONDS: '0.2',
   LEGALLENS_INPROCESS_WORKER: 'true',

@@ -161,6 +161,37 @@ elsewhere, but the process still has the Mac user's own permissions. An OS-level
       documents.*
 - [ ] **DT-6.4** Amend DEC-73 and DEC-95 to say which real documents desktop mode may hold.
 - [ ] **DT-6.5 Read documents in a sandbox** that fails closed: the gap named in the engineering review.
+      **Plan written 2026-12-19, waiting for the owner's go-ahead.** Steps below.
+
+### DT-6.5: the plan
+
+**Goal.** A file that breaks a parser gets nothing: no network, none of the owner's files, no database, no key.
+
+**Shape.** A new *reader* process, one per document, under macOS's sandbox (`sandbox-exec`). The worker gives it a
+plain copy of the one document in an empty work folder. It returns text blocks, page facts, the hidden-content report
+and email attachments as data. The worker, which never parses the file, does the embedding and the database writes.
+
+| Step | What | Done when |
+|---|---|---|
+| 6.5.1 | **Trial first.** A deny-everything-by-default profile under which Docling and Tesseract still work | A scanned and a text PDF, a Word file and an email are read inside it; time per document measured |
+| 6.5.2 | Put all reading behind one call, `read(file) -> data`, with no database or settings secrets | Same output as today on the samples |
+| 6.5.3 | The reader and its limits: no network; no Keychain; reads only Python, libraries, models and its work copy; writes only there; limits on time, memory and output size | No sandbox, or a broken limit, means the document fails with a reason; it is never read outside |
+| 6.5.4 | Move the two reads that happen on arrival (PDF page count, Word file check) out of the app's process | No parser is imported by the server |
+| 6.5.5 | Hostile probes as tests: network, the home folder, the database, the Keychain, writing outside, endless loop, huge output | Every probe fails inside the reader |
+| 6.5.6 | Golden sets and a load check with Docling | No score drops; the slowdown is written down and accepted |
+
+**Known from a first trial (2026-12-19).** `sandbox-exec` works on this Mac and blocks network and file access. A
+profile that only denies some things still let a process look up the database key in the Keychain, hence deny by
+default and its own probe.
+
+**Risks.** Apple marks `sandbox-exec` as deprecated; it still works and other software relies on it, but a macOS
+update could break it, and then reading stops (fail closed) until it is fixed. Docling may need more access than a
+strict profile allows: if 6.5.1 cannot get it to work, stop and decide again. macOS does not enforce a memory limit
+reliably, so the worker watches the reader's memory and ends it. Loading Docling for each document adds seconds.
+
+**Choices for the owner.** (a) Mac app only *(recommended: the web app's Docker image would use a container instead,
+with the Azure work)*, or the local web app too. (b) One reader per document *(recommended: nothing carries over)*, or
+one kept running, which is faster.
 
 ## DT-7: Later, only if wanted
 

@@ -69,7 +69,7 @@ def make_settings(data_dir: Path, **overrides: Any) -> Settings:
         "inprocess_worker": False,
     }
     values.update(overrides)
-    return Settings(**values)
+    return Settings(_env_file=None, **values)  # a developer's .env must not change what the tests check
 
 
 @pytest.fixture
