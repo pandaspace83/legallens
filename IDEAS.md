@@ -354,7 +354,7 @@ These follow from DEC-06 to DEC-09 and the MVP scope.
   | **4** | Security: multi-factor login and session timeout, encryption, audit log, real deletion, backups with a tested restore, untrusted-upload handling (allowlist, local malware scan, hidden-content detection, document origin tags) with injection traps in the test set, the client AI-consent record, a written incident response plan, cross-matter leak tests extended to every feature, and a test that proves no document data leaves the system. |
   | **5** | MVP completion: the memo draft type, the remaining summary templates and audience presets, the *All documents in this matter* scope, the full matter profile and chat history, close/export/delete matter, OCR for clean typed scans, feedback buttons, and the release gate wired to the test set. |
 
-- **DEC-73 No real client documents until Slice 4 is finished.**
+- **DEC-73 No real client documents until Slice 4 is finished.** *(amended by DEC-119 for the Mac app)*
 
 ### 2.12 Integration: one app from two halves
 
@@ -442,6 +442,7 @@ Recorded at closeout (`CLOSEOUT_TODO.md`); the evidence is in `GATE_BENCHMARK.md
   from. DEF-23's conditions (contractual no-training and zero-retention terms for the chosen model, the client's
   informed consent, a per-matter setting) must be met and recorded before any real document is ever used. Some models
   are not offered under zero data retention, so that is checked per model first. Decided 2026-10-23.
+  *(Amended by DEC-119 for the Mac app.)*
 - **DEC-96 A $5 spend cap to start.** *(accepted 2026-10-23)* All new spend is capped at $5 until the owner raises
   it, enforced two ways: a spend limit the owner sets with the provider, and a guard in the gateway that adds up each
   call's cost from the token counts the response reports, warns at 80% and refuses further Claude calls at the cap.
@@ -593,6 +594,13 @@ The build plan and what is done so far are in [DESKTOP_TODO.md](DESKTOP_TODO.md)
   sandbox, or a limit of time, memory or output passed, means the document is not read. The web app reads in its own
   process as before; a container is its answer, with the cloud work. `sandbox-exec` is marked deprecated by Apple, so
   the app checks at start that it still works.
+- **DEC-119 The Mac app may hold the owner's own matters.** *(accepted 2026-12-19)* Real documents of the owner's own
+  matters, including letters from the other side, may be added to the Mac app, which is encrypted (DEC-117), reads
+  files in a sandbox (DEC-118) and never sends document text to Claude (DEC-112). Conditions: a backup that passed
+  `backup verify`, and the database key saved apart from the Mac. A question typed in General mode does go to Claude,
+  so it holds no client or matter details. Whether professional rules and clients allow it is the owner's judgement.
+  The web, iPhone and cloud versions stay public or synthetic only (DEC-73, DEC-95), and so does anything the
+  assistant uploads or tests with: it does not open the owner's documents.
 ## 3. Suggested (SUG)
 
 - **SUG-01 Design the AI layer as separate steps:** For example ingest → retrieve → answer with citations → check

@@ -151,7 +151,8 @@ elsewhere, but the process still has the Mac user's own permissions. An OS-level
 
 - [ ] **DT-6.1** Real sign-in, database and file encryption on, and a backup restored successfully.
       *Built and rehearsed on a throwaway install: encrypted from the start (DEC-117), and backups now carry what sign-in
-      needs after a restore. Open until the owner has done the same on their own install (TC-47).*
+      needs after a restore. On the owner's install (2026-12-19): encrypted, real sign-in set up, a backup made and
+      restore-tested. Open until they have signed in to the Mac app once (TC-47).*
 - [x] **DT-6.2** Golden sets on the local models in desktop mode, no lower than `golden_baseline.json`.
       *Run 2026-12-19 on the 7B answer model: 27/27 correct, right document and verified, 10/10 "not found", nothing
       invented; the gate passed. The test uses the web app's settings; desktop mode uses the same models and search.*
@@ -159,7 +160,8 @@ elsewhere, but the process still has the Mac user's own permissions. An OS-level
       checklist.
       *Done 2026-12-19: seven findings fixed, one high one open (DT-6.5). Until it is built, only the owner's own
       documents.*
-- [ ] **DT-6.4** Amend DEC-73 and DEC-95 to say which real documents desktop mode may hold.
+- [x] **DT-6.4** Amend DEC-73 and DEC-95 to say which real documents desktop mode may hold.
+      *DEC-119 (2026-12-19): the owner's own matters, including the other side's letters; web and cloud unchanged.*
 - [x] **DT-6.5 Read documents in a sandbox** that fails closed: the gap named in the engineering review.
       *Built 2026-12-19 (DEC-118), with the plan's recommendations: the Mac app only, one reader per document. Output is
       identical to reading without the sandbox on every sample; each document takes about 10 seconds longer (Docling

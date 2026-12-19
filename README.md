@@ -2,7 +2,7 @@
 
 A local-first assistant for lawyers: ask questions of a matter's documents with cited answers, summarize them, and draft replies the lawyer reviews and adopts. Everything runs on one computer; nothing leaves it (DEC-08).
 
-> **Synthetic documents only (DEC-73).** Sign-in runs in dev mode by default, and answers come from local models through Ollama. Don't put real client documents in yet.
+> **The web app is for synthetic documents only (DEC-73).** Sign-in runs in dev mode by default, and answers come from local models through Ollama. Real documents belong only in the Mac app (desktop mode), under the conditions in DEC-119.
 
 **Licence:** all rights reserved. You may read the code; you may not copy, reuse or train on it without written permission (see [LICENSE](LICENSE)).
 
@@ -39,7 +39,7 @@ Sign in with `lawyer@legallens.local`, any password, then any six digits.
 ## Run it as a Mac app (desktop mode)
 
 Its own window, its own data, real sign-in, and documents from one folder only (DEC-108 to DEC-115). Still being built:
-see [`DESKTOP_TODO.md`](DESKTOP_TODO.md). Synthetic documents only until its phase DT-6 is done.
+see [`DESKTOP_TODO.md`](DESKTOP_TODO.md). It may hold real documents under the conditions in DEC-119.
 
 ```bash
 scripts/build_mac_app.sh                  # puts LegalLens.app in ~/Applications; needs Xcode's command line tools
