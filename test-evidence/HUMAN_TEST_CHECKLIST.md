@@ -173,7 +173,7 @@ Last full run 2026-11-07: backend 306 passed, frontend 124 passed.
 ## J · The Mac app (added 2026-12-18)
 
 > Covers DT-4. Build it with `scripts/build_mac_app.sh`, then open **LegalLens** from the Applications folder in your home
-> folder. Synthetic documents only. Make your account when it asks (it gives the command).
+> folder. Use made-up documents for these cases. Make your account when it asks (it gives the command).
 
 - [ ] **TC-42 Open it.** Double-click LegalLens, sign in, then double-click it again.
   Check: one window, named LegalLens in the Dock and the menu bar. Nothing opens in Terminal or a browser. Opened again while minimized, the same window comes back.

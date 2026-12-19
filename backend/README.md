@@ -4,7 +4,7 @@ The local FastAPI backend for LegalLens. It covers matters, documents, chat over
 
 The plan and its status are in [`../BACKEND_TODO.md`](../BACKEND_TODO.md). The API contract is [`openapi.json`](openapi.json). Browse it at http://127.0.0.1:8000/docs while the server runs.
 
-> **Synthetic documents only (DEC-73).** Data at rest is not encrypted yet, and sign-in runs in dev mode. Don't put real client documents in until the security slice is done.
+> **Synthetic documents only in the web app (DEC-73).** It runs in dev mode by default, and encryption there is switched on by hand. The Mac app (desktop mode) may hold real documents under the conditions in DEC-119.
 
 ## What's real and what's a stand-in
 
