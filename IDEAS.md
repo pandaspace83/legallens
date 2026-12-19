@@ -582,7 +582,8 @@ The build plan and what is done so far are in [DESKTOP_TODO.md](DESKTOP_TODO.md)
   of the data folder is not enough to read it. A key that can't be read is an error; a new one is never made in its
   place. Losing the Keychain entry loses the data, so the owner keeps a copy of the key (`legallens key show`) off the
   Mac. It does not protect against a program running as the owner, which can ask the Keychain the same way. The web and
-  cloud versions are unchanged.
+  cloud versions' defaults are unchanged; the owner's own web database on this Mac was converted the same day, at
+  their request, with its key in the Keychain too.
   Decided 2026-12-18.
 
 ---
