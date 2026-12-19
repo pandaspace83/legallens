@@ -33,6 +33,7 @@ import type {
 } from '@/api/types'
 import { computeChecks, exportBlockers } from '@/api/mock/draftChecks'
 import { draftToWordHtml, summaryToWordHtml, wordBlob } from '@/api/mock/exportWord'
+import { saveFile } from '@/lib/download'
 import { sha256 } from '@/lib/hash'
 import { newId } from '@/lib/ids'
 
@@ -639,6 +640,18 @@ export function createMockApiClient(): ApiClient {
 
     async showDocumentFolder() {
       await latency()
+    },
+
+    // The demo has no Mac dialogs: the picker always "chooses" the same folder, and Save is a browser download.
+    async chooseDocumentFolder() {
+      await latency()
+      return { ...structuredClone(DEMO_FOLDER), folder: '/Users/you/Case files' }
+    },
+
+    async saveExport(file) {
+      await latency()
+      saveFile(file)
+      return true
     },
 
     async getHiddenContent(documentId) {

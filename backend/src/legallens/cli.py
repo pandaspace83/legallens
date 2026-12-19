@@ -1,4 +1,4 @@
-"""`legallens` command line: serve, worker, dev, db, seed, search, jobs and audit."""
+"""`legallens` command line: serve, worker, dev, desktop, db, seed, search, jobs and audit."""
 
 import os
 import threading
@@ -89,6 +89,34 @@ def dev(port: Annotated[int | None, typer.Option()] = None) -> None:
     os.environ["LEGALLENS_INPROCESS_WORKER"] = "true"
     get_settings.cache_clear()
     serve(reload=True, port=port)
+
+
+@app.command()
+def desktop(
+    log_to_file: Annotated[
+        bool, typer.Option("--log-to-file", help="Write messages to logs/desktop.log in the data folder.")
+    ] = False,
+) -> None:
+    """Open LegalLens as a Mac app in its own window (DEC-109). Closing the window stops everything."""
+    import sys
+
+    if sys.platform != "darwin":
+        raise typer.BadParameter("The desktop app runs on a Mac only (DEC-109).")
+    os.environ["LEGALLENS_APP_MODE"] = "desktop"
+    os.environ["LEGALLENS_INPROCESS_WORKER"] = "false"  # it has a worker process of its own
+    get_settings.cache_clear()
+    settings = get_settings()
+
+    from legallens.desktop.keychain import use_saved_key
+    from legallens.desktop.run import run
+    from legallens.desktop.window import MacScreen
+
+    use_saved_key(settings)
+    code = run(settings, MacScreen(), log_to_file=log_to_file)
+    # A model still writing an answer would otherwise keep the process alive for minutes.
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(code)
 
 
 @app.command()

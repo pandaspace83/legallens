@@ -97,6 +97,10 @@ class DocumentFolderOut(ResponseModel):
     truncated: bool  # more files than one listing shows
 
 
+class ExportSaved(ResponseModel):
+    saved: bool  # false when the lawyer pressed Cancel in the Save dialog
+
+
 class Block(ResponseModel):
     id: int
     kind: str

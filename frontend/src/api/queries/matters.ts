@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useApi } from '@/api/ApiProvider'
 import { queryKeys } from '@/api/queryKeys'
+import { useSaveFile } from '@/api/queries/useSaveFile'
 import type { ID, MatterInput } from '@/api/types'
 
 // Endpoint group B: matters.
@@ -52,7 +53,8 @@ export function useCloseMatter(matterId: ID) {
 
 export function useExportMatter(matterId: ID) {
   const api = useApi()
-  return useMutation({ mutationFn: () => api.exportMatter(matterId) })
+  const save = useSaveFile()
+  return useMutation({ mutationFn: async () => save(await api.exportMatter(matterId)) })
 }
 
 export function useDeleteMatter(matterId: ID) {

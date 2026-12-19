@@ -425,6 +425,20 @@
         "title": "Block",
         "type": "object"
       },
+      "Body_saveExport": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_saveExport",
+        "type": "object"
+      },
       "Body_uploadDocument": {
         "properties": {
           "file": {
@@ -2102,6 +2116,19 @@
           "blockers"
         ],
         "title": "ExportGate",
+        "type": "object"
+      },
+      "ExportSaved": {
+        "properties": {
+          "saved": {
+            "title": "Saved",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "saved"
+        ],
+        "title": "ExportSaved",
         "type": "object"
       },
       "FeedbackIn": {
@@ -5861,6 +5888,72 @@
         ]
       }
     },
+    "/api/v1/document-folder/choose": {
+      "post": {
+        "description": "Opens the Mac's folder picker and waits. Cancelling keeps the folder, and answers with it.",
+        "operationId": "chooseDocumentFolder",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentFolderOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Problem"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Problem"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Problem"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Problem"
+          }
+        },
+        "summary": "Choose Document Folder",
+        "tags": [
+          "E \u00b7 Documents"
+        ]
+      }
+    },
     "/api/v1/document-folder/show": {
       "post": {
         "operationId": "showDocumentFolder",
@@ -7202,6 +7295,92 @@
         "summary": "Regenerate Section",
         "tags": [
           "G \u00b7 Drafts"
+        ]
+      }
+    },
+    "/api/v1/exports/save": {
+      "post": {
+        "description": "Opens the Mac's Save dialog for an export the page has, and waits. The window can't download like a browser.",
+        "operationId": "saveExport",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_saveExport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExportSaved"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Problem"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Problem"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Problem"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              },
+              "application/problem+json": {}
+            },
+            "description": "Problem"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Save Export",
+        "tags": [
+          "E \u00b7 Documents"
         ]
       }
     },

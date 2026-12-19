@@ -106,10 +106,15 @@ def execute_with_heartbeat(
         thread.join(timeout=interval + 1)
 
 
-def run_worker(database: Database, settings: Settings, stop: threading.Event) -> None:
+def run_worker(
+    database: Database, settings: Settings, stop: threading.Event, *, leave_when_idle: float | None = None
+) -> None:
+    """Runs until `stop`. With `leave_when_idle`, it also returns that many seconds after its last job, for a caller
+    that starts a new process to give the models' memory back."""
     log.info("worker_started")
     _housekeeping(database, settings)
     last_housekeeping = time.monotonic()
+    last_job: float | None = None
     while not stop.is_set():
         _touch_heartbeat(settings)
         try:
@@ -120,6 +125,9 @@ def run_worker(database: Database, settings: Settings, stop: threading.Event) ->
             continue
         if job is not None:
             execute_with_heartbeat(database, settings, job)
+            last_job = time.monotonic()
+        elif leave_when_idle is not None and last_job is not None and time.monotonic() - last_job > leave_when_idle:
+            break
         else:
             stop.wait(settings.worker_poll_seconds)
         if time.monotonic() - last_housekeeping > HOUSEKEEPING_SECONDS:

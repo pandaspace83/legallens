@@ -4,6 +4,7 @@ import type {
   DeletionImpact,
   AuditEntry,
   DocumentFolder,
+  ExportedFile,
   DocumentOrigin,
   DocumentPage,
   DownloadedFile,
@@ -112,6 +113,10 @@ export interface ApiClient {
   ): Promise<{ document: LegalDocument; jobId: ID }>
   /** POST /document-folder/show: opens the folder in Finder. */
   showDocumentFolder(): Promise<void>
+  /** POST /document-folder/choose: opens the Mac's folder picker and waits. Cancel gives the same folder back. */
+  chooseDocumentFolder(): Promise<DocumentFolder>
+  /** POST /exports/save: opens the Mac's Save dialog and waits. False when the lawyer pressed Cancel. */
+  saveExport(file: ExportedFile): Promise<boolean>
   /** GET /documents/{id}/hidden-content: audited, so only called after the lawyer's deliberate step (DEC-59). */
   getHiddenContent(documentId: ID): Promise<HiddenItem[]>
   getDeletionImpact(documentId: ID): Promise<DeletionImpact>

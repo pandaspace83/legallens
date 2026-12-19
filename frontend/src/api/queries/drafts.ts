@@ -1,6 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useApi } from '@/api/ApiProvider'
 import { queryKeys } from '@/api/queryKeys'
+import { useSaveFile } from '@/api/queries/useSaveFile'
 import type { Draft, DraftPatch, DraftType, ID } from '@/api/types'
 
 // Endpoint group G: drafts. Every change goes through the server, and the cache takes the server's reply,
@@ -117,8 +118,9 @@ export function useProposeClaimResponse(draftId: ID) {
 
 export function useExportDraft(draftId: ID) {
   const api = useApi()
+  const save = useSaveFile()
   return useMutation({
     scope: draftQueue(draftId),
-    mutationFn: (kind: 'clean' | 'working') => api.exportDraft(draftId, kind),
+    mutationFn: async (kind: 'clean' | 'working') => save(await api.exportDraft(draftId, kind)),
   })
 }

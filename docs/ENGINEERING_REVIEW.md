@@ -41,7 +41,7 @@ cloud plan that are not deployed. Most large-system topics do not apply.
 | CI/CD | Done (CI); CD later (Azure) | Tests, types, lint, image builds, secret and vulnerability scans on every pull request. |
 | Docker | Done | Non-root images, built in CI. Read-only root and dropped capabilities are not set yet (Azure). |
 | Feature flags | Done | `app_mode` (DT-1.2) and the provider settings. |
-| Rollbacks | Needed later (DT-4, Azure) | Tag `pre-desktop-mode` exists; a database downgrade path is untested. |
+| Rollbacks | Needed later (Azure) | Tag `pre-desktop-mode` exists. The Mac app asks for a copy of the data before a database update (DT-4.3); a downgrade path is untested. |
 | Infrastructure as code, Terraform, cost optimization, cold starts, serverless limits | Needed later (Azure, AZ-0) | Nothing is deployed. Claude cost is capped already (DEC-96). |
 | Kubernetes, Helm, service discovery, autoscaling, horizontal and vertical scaling, blue-green, canary, rolling | Not applicable | SQLite allows one writer, so there is one instance. |
 | **4. Resilience** | | |
@@ -49,7 +49,7 @@ cloud plan that are not deployed. Most large-system topics do not apply.
 | Idempotency | Done | `Idempotency-Key` on chat turns; duplicate uploads refused by hash. |
 | Health checks | Done | `/health` reports the database, models, scanner and worker; a banner shows problems. |
 | Liveness and readiness probes | Needed later (Azure) | The Docker health check exists. |
-| Backpressure | Done | One worker takes jobs from a queue one at a time. |
+| Backpressure | Done | One worker takes jobs from a queue one at a time. In the desktop app it is a separate process, so reading a document can't freeze the window. |
 | Circuit breakers, chaos engineering, network partitions, leader election, failover, multi-region | Not applicable | One machine; a restart is the failover. |
 | **5. Messaging and async** | | |
 | Message queues | Done | The jobs table, with heartbeats and recovery of stale jobs. |
@@ -60,7 +60,7 @@ cloud plan that are not deployed. Most large-system topics do not apply.
 | **6. Concurrency and consistency** | | |
 | Pessimistic locking, race conditions, deadlocks, thread safety | Done | Writes start with `BEGIN IMMEDIATE`; a busy time-out; one writer. |
 | Optimistic locking | Needed later | Not checked in this review: two tabs editing one draft. |
-| Memory leaks, garbage collection | Needed later (DT-4) | A window left open for days with models loaded needs a soak test on a 16 GB Mac. |
+| Memory leaks, garbage collection | Needed later (before DT-6) | A window left open for days with models loaded needs a soak test on a 16 GB Mac. |
 | Clock skew | Not applicable | One computer stamps every time. |
 | CAP theorem, eventual consistency, distributed locks | Not applicable | Nothing is distributed. |
 | **7. Observability and operations** | | |

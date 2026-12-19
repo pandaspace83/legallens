@@ -1,7 +1,7 @@
 # LegalLens desktop mode: step by step
 
-> **Status:** Approved 2026-12-18. DT-0 to DT-2 and DT-3.1 to DT-3.4 done. DT-3.5 is asked and answered; its cost is not in the
-> console yet. Next: DT-4.
+> **Status:** Approved 2026-12-18. DT-0 to DT-4 done, except that DT-3.5's cost is not in the console yet and the two native dialogs
+> need a try by hand (test checklist, section J). Next: DT-5.
 > IDs: `DT-<phase>.<n>`. Decisions: DEC-108 (one codebase, a mode switch), DEC-109 (Mac app, own window), DEC-110 (one
 > document folder), DEC-111 (local search models), DEC-112 (document text stays on the Mac), DEC-113 to DEC-115 (the DT-0 choices) in [IDEAS.md](IDEAS.md).
 
@@ -108,16 +108,32 @@ elsewhere, but the process still has the Mac user's own permissions. An OS-level
 
 ## DT-4: The window
 
-- [ ] **DT-4.1 `legallens desktop`** starts the server and worker on a free local port, opens the window, and stops both
+- [x] **DT-4.1 `legallens desktop`** starts the server and worker on a free local port, opens the window, and stops both
       when it closes. A second launch brings the first window forward, because SQLite allows one writer.
-- [ ] **DT-4.2 Word export** opens the Mac's Save dialog (browser-style downloads don't work in this window by default).
-- [ ] **DT-4.3 Start-up checks in plain words:** Ollama not running, a model missing, ClamAV stopped, or the database
+      *Done: `desktop/`. The window shows LegalLens and refuses every other address, keeps cookies and cached pages in
+      memory only, and gives the page no way into Python. Apple's Writing Tools are off in it, because they can send
+      selected text to Apple. The worker is a process of its own: as part of the window's, it froze every screen for
+      seconds while a document was read. It ends with the window, even if the window crashes, and a job it was doing
+      starts again at the next launch. After a minute without work it is replaced, to give back over 3 GB of memory.
+      The first-run guide shows again after each launch, because the window remembers nothing.*
+- [x] **DT-4.2 Word export** opens the Mac's Save dialog (browser-style downloads don't work in this window by default).
+      *Done: `POST /exports/save`, for all three exports. The app says "exported" only if the file was saved.*
+- [x] **DT-4.3 Start-up checks in plain words:** Ollama not running, a model missing, ClamAV stopped, or the database
       needing an update, each with what to do. ClamAV is stopped on this Mac today, and documents are refused without it.
-- [ ] **DT-4.4 `LegalLens.app`** to double-click, with the icon, for this Mac. *Check:* the window opens, shows a PDF
+      *Done: `desktop/checks.py`, shown before the window. It also catches a missing account, screens that aren't built
+      and missing search models. A new database is made by itself; an old one is never changed without asking.*
+- [x] **DT-4.4 `LegalLens.app`** to double-click, with the icon, for this Mac. *Check:* the window opens, shows a PDF
       with a highlighted citation, and prints nothing to a terminal.
-
-- [ ] **DT-4.5 Choose the folder in Settings** (DEC-114), with the Mac's own folder picker, which needs the window. The
+      *Done: `scripts/build_mac_app.sh` puts it in `~/Applications`. It runs the code in this folder, so it has to be
+      built again only if the folder moves or Python is updated. Messages go to `logs/desktop.log` in the data folder. It
+      reads the Claude key from the Keychain, because an app opened from Finder has no shell to export it from.*
+- [x] **DT-4.5 Choose the folder in Settings** (DEC-114), with the Mac's own folder picker, which needs the window. The
       same location rules apply.
+      *Done: `POST /document-folder/choose`. The page never names a path. If the chosen folder goes missing, the app still
+      opens, so another can be chosen. A folder set with `LEGALLENS_DOCUMENTS_DIR` can't be changed in Settings.*
+- [ ] **DT-4.6 (proposed) A faster first question.** The first question after opening takes about 19 s before the local
+      model starts writing, and later ones about 2 s, because the search models load then. They could load during
+      sign-in instead, at the cost of 4.6 GB of memory from the start, on days without a question too.
 
 ## DT-5: Words on screen
 

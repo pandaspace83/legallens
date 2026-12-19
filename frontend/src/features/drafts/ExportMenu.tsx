@@ -5,7 +5,6 @@ import { useDraftChecks, useExportDraft } from '@/api/queries/drafts'
 import type { Draft } from '@/api/types'
 import { Button } from '@/components/ui/Button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/Popover'
-import { saveFile } from '@/lib/download'
 import { errorText } from '@/lib/errors'
 import { cn } from '@/lib/cn'
 
@@ -21,9 +20,9 @@ export function ExportMenu({ draft, onShowChecks }: { draft: Draft; onShowChecks
 
   const run = (kind: 'clean' | 'working') =>
     exporter.mutate(kind, {
-      onSuccess: (file) => {
-        saveFile(file)
+      onSuccess: (saved) => {
         setOpen(false)
+        if (!saved) return
         toast.success(kind === 'clean' ? 'Clean copy exported' : 'Working copy exported', {
           description:
             kind === 'clean'

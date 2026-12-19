@@ -28,7 +28,6 @@ import { AnswerBody } from '@/features/chat/AnswerBody'
 import { useViewer } from '@/features/viewer/useViewer'
 import { answerToPlainText } from '@/lib/citations'
 import { formatRelative } from '@/lib/dates'
-import { saveFile } from '@/lib/download'
 import { errorText } from '@/lib/errors'
 import { plural } from '@/lib/format'
 import { AUDIENCE_SHORT, TEMPLATE_LABELS } from '@/lib/summaries'
@@ -157,8 +156,8 @@ export function SummaryPanel({ matterId }: { matterId: ID }) {
               onClick={() => {
                 if (!summary) return
                 exporter.mutate(summary.id, {
-                  onSuccess: (file) => {
-                    saveFile(file)
+                  onSuccess: (saved) => {
+                    if (!saved) return
                     toast('Summary exported', {
                       description: 'A privileged working copy, with its sources.',
                     })

@@ -170,11 +170,29 @@ Last full run 2026-11-07: backend 306 passed, frontend 124 passed.
 
 ---
 
+## J · The Mac app (added 2026-12-18)
+
+> Covers DT-4. Build it with `scripts/build_mac_app.sh`, then open **LegalLens** from the Applications folder in your home
+> folder. Synthetic documents only. Make your account when it asks (it gives the command).
+
+- [ ] **TC-42 Open it.** Double-click LegalLens, sign in, then double-click it again.
+  Check: one window, named LegalLens in the Dock and the menu bar. Nothing opens in Terminal or a browser. Opened again while minimized, the same window comes back.
+- [ ] **TC-43 Save an export.** Export a draft or a summary: save it, export again under the same name, then export and press Cancel.
+  Check: the Mac's Save dialog opens each time; the file opens in Word; replacing asks first; after Cancel nothing says it was exported.
+- [ ] **TC-44 Choose another folder.** Settings → Documents folder → *Choose another folder…*. Pick a new folder in your home folder, then try Documents.
+  Check: the new folder's files show under *Add from folder*, also after quitting and opening again; Documents is refused, with the reason.
+- [ ] **TC-45 Something is missing.** Stop ClamAV (`brew services stop clamav`) and open LegalLens; start it again and press *Check Again*.
+  Check: it says what is missing and how to fix it, and goes on once it is fixed.
+- [ ] **TC-46 Quit.** Press ⌘Q during a summary, open LegalLens again, and sign in.
+  Check: it asks for the full sign-in; the summary starts again by itself.
+
+---
+
 ## Result
 
 | | Count |
 |---|---|
-| Passed | __ / 49 |
+| Passed | __ / 54 |
 | Failed | __ |
 | Blocked | __ |
 

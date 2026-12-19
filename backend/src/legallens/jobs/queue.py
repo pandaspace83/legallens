@@ -122,6 +122,17 @@ def claim(database: Database) -> ClaimedJob | None:
     return ClaimedJob(*row)
 
 
+def hand_back(database: Database) -> None:
+    """For a worker told to stop in the middle of a job, when it is the only worker: the job goes back in the queue,
+    and the interrupted try isn't counted against it."""
+    with database.write() as db, unscoped(db):
+        db.execute(
+            update(Job)
+            .where(Job.status == "running")
+            .values(status="queued", attempts=Job.attempts - 1, progress=0, step=None, heartbeat_at=None)
+        )
+
+
 def recover_stale(database: Database, settings: Settings) -> int:
     cutoff = utcnow() - timedelta(seconds=settings.job_stale_seconds)
     recovered = 0

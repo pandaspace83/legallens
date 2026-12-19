@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useApi } from '@/api/ApiProvider'
 import { queryKeys } from '@/api/queryKeys'
+import { useSaveFile } from '@/api/queries/useSaveFile'
 import type { ID, Summary, SummaryAudience, SummaryTemplate } from '@/api/types'
 
 // Endpoint group F: summaries. Progress arrives on the matter event stream (useMatterEvents).
@@ -36,5 +37,8 @@ export function useCreateSummary(matterId: ID) {
 
 export function useExportSummary() {
   const api = useApi()
-  return useMutation({ mutationFn: (summaryId: ID) => api.exportSummary(summaryId) })
+  const save = useSaveFile()
+  return useMutation({
+    mutationFn: async (summaryId: ID) => save(await api.exportSummary(summaryId)),
+  })
 }
