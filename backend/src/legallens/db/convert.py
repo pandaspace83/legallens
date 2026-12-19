@@ -9,7 +9,7 @@ import os
 import secrets
 from pathlib import Path
 
-from legallens.db.crypto import key_file
+from legallens.db.crypto import key_file, keychain_marker
 from legallens.db.engine import Database
 from legallens.db.migrate import current_revision, head_revision, upgrade
 
@@ -44,7 +44,7 @@ def encrypt_database(db_path: Path, embed_dim: int) -> dict[str, int]:
             os.environ["LEGALLENS_DB_ENCRYPTION"] = old_env
 
     key_path = key_file(db_path)
-    created_key = not key_path.exists()
+    created_key = not (key_path.exists() or keychain_marker(db_path).exists() or "LEGALLENS_DB_KEY" in os.environ)
     if created_key:
         fd = os.open(key_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         with os.fdopen(fd, "w") as handle:

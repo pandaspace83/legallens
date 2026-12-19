@@ -1,7 +1,7 @@
 # LegalLens desktop mode: step by step
 
-> **Status:** Approved 2026-12-18. DT-0 to DT-5 done, except that DT-3.5's cost is not in the console yet and the two native dialogs
-> need a try by hand (test checklist, section J). Next: DT-6.
+> **Status:** Approved 2026-12-18. DT-0 to DT-5 done; the two native dialogs still need a try by hand (test checklist, section J).
+> Now: DT-6.
 > IDs: `DT-<phase>.<n>`. Decisions: DEC-108 (one codebase, a mode switch), DEC-109 (Mac app, own window), DEC-110 (one
 > document folder), DEC-111 (local search models), DEC-112 (document text stays on the Mac), DEC-113 to DEC-115 (the DT-0 choices) in [IDEAS.md](IDEAS.md).
 
@@ -101,10 +101,10 @@ elsewhere, but the process still has the Mac user's own permissions. An OS-level
       never used as a source for an answer, summary or draft, and any case or statute it names is flagged as unchecked.
       *Done: the label also goes with a copied answer and into the matter export. Also fixed, in every mode: on the real
       server a new answer stayed blank until it was finished, and an error lost its reason.*
-- [ ] **DT-3.5 One real question** on Haiku, after a yes to the stated cost. *Check:* the recorded cost matches the
+- [x] **DT-3.5 One real question** on Haiku, after a yes to the stated cost. *Check:* the recorded cost matches the
       console.
       *Asked 2026-12-18, 22:36 UTC: 338 tokens in, 544 out, recorded at $0.000306, done in 3 seconds. Eleven minutes later
-      the console showed no usage yet (it can take a few hours), so this stays open until the two are compared.*
+      the console showed no usage yet. Confirmed by the owner 2026-12-19: the account's usage shows $0.0003.*
 
 ## DT-4: The window
 
@@ -150,6 +150,8 @@ elsewhere, but the process still has the Mac user's own permissions. An OS-level
 ## DT-6: Before the first personal document
 
 - [ ] **DT-6.1** Real sign-in, database and file encryption on, and a backup restored successfully.
+      *Built and rehearsed on a throwaway install: encrypted from the start (DEC-117), and backups now carry what sign-in
+      needs after a restore. Open until the owner has done the same on their own install (TC-47).*
 - [ ] **DT-6.2** Golden sets on the local models in desktop mode, no lower than `golden_baseline.json`.
 - [ ] **DT-6.3** A security and privacy review (Opus), including `docs/ENGINEERING_REVIEW.md` from the engineering
       checklist.

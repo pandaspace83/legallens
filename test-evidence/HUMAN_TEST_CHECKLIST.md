@@ -183,6 +183,9 @@ Last full run 2026-11-07: backend 306 passed, frontend 124 passed.
   Check: the new folder's files show under *Add from folder*, also after quitting and opening again; Documents is refused, with the reason.
 - [ ] **TC-45 Something is missing.** Stop ClamAV (`brew services stop clamav`) and open LegalLens; start it again and press *Check Again*.
   Check: it says what is missing and how to fix it, and goes on once it is fixed.
+- [ ] **TC-47 Encryption and backup.** After creating your account: run `legallens key show` and save the key; run
+      `legallens backup create` and then `backup verify` (commands in `backend/README.md`, "Encryption"). *Expected:*
+      "Restore test passed", and the badge in the app says the data is encrypted.
 - [ ] **TC-46 Quit.** Press ⌘Q during a summary, open LegalLens again, and sign in.
   Check: it asks for the full sign-in; the summary starts again by itself.
 

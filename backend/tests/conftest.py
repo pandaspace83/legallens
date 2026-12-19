@@ -16,6 +16,7 @@ import uvicorn
 from fastapi.testclient import TestClient
 
 from legallens.config import Settings
+from legallens.db import crypto
 from legallens.db.engine import Database
 from legallens.db.migrate import upgrade
 from legallens.jobs.worker import run_pending
@@ -24,6 +25,16 @@ from legallens.samples.generate import ORIGINS, write_sample
 from legallens.samples.seed import ensure_user
 
 EMBED_DIM = 64
+
+
+@pytest.fixture(autouse=True)
+def keychain(monkeypatch: pytest.MonkeyPatch) -> dict[str, str]:
+    """A Keychain that lasts one test: no test reads or writes the real one."""
+    items: dict[str, str] = {}
+    monkeypatch.setattr(crypto, "_read_item", items.get)
+    monkeypatch.setattr(crypto, "_store_item", items.__setitem__)
+    monkeypatch.setattr(crypto, "_cache", {})
+    return items
 
 
 @pytest.fixture(scope="session")
