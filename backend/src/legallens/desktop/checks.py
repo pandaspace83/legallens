@@ -11,6 +11,7 @@ from legallens.db.convert import is_plain
 from legallens.db.engine import Database
 from legallens.db.migrate import current_revision, head_revision
 from legallens.db.models import User
+from legallens.ingestion import reader
 from legallens.ingestion.scanner import get_scanner
 from legallens.models import hf
 from legallens.models.llm import missing_models
@@ -105,6 +106,25 @@ def unsafe_settings(settings: Settings) -> Problem | None:
     return Problem("These settings aren't allowed in the desktop app.", "\n".join(unsafe)) if unsafe else None
 
 
+def _reader(settings: Settings) -> list[Problem]:
+    """One tiny file through the sandbox, so a macOS update that breaks it is said at once (DT-6.5)."""
+    probe = settings.tmp_dir / "reader-check.txt"
+    try:
+        settings.tmp_dir.mkdir(parents=True, exist_ok=True)
+        probe.write_text("LegalLens checks that it can read a file safely.")
+        reader.inspect(probe, settings)
+    except Exception as exc:
+        return [
+            Problem(
+                f"LegalLens can't start its safe reader ({type(exc).__name__}), so documents can't be added.",
+                "Documents are never read without it. Update LegalLens, or tell the person who set it up.",
+            )
+        ]
+    finally:
+        probe.unlink(missing_ok=True)
+    return []
+
+
 def find_problems(settings: Settings) -> list[Problem]:
     found = []
     if settings.frontend_path is None:
@@ -114,6 +134,7 @@ def find_problems(settings: Settings) -> list[Problem]:
     if database is not None:
         found.append(database)
     found.extend(_models(settings))
+    found.extend(_reader(settings))
     if not get_scanner(settings).ping():
         found.append(
             Problem(

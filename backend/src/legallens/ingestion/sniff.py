@@ -66,6 +66,9 @@ def _looks_like_email(head: bytes) -> bool:
     return headers >= 2
 
 
+BY_KIND = {t.kind: t for t in (PDF, DOCX, EML, MSG, TXT)}
+
+
 def sniff(path: Path) -> FileType | None:
     with path.open("rb") as fh:
         head = fh.read(8192)

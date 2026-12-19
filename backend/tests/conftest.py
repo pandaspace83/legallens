@@ -3,6 +3,7 @@ fast converter, no malware scanner and no streaming delay. Slow tests (Docling, 
 
 import json
 import shutil
+import sys
 import threading
 import time
 import uuid
@@ -19,12 +20,21 @@ from legallens.config import Settings
 from legallens.db import crypto
 from legallens.db.engine import Database
 from legallens.db.migrate import upgrade
+from legallens.ingestion.reader import sandbox
 from legallens.jobs.worker import run_pending
 from legallens.main import create_app
 from legallens.samples.generate import ORIGINS, write_sample
 from legallens.samples.seed import ensure_user
 
 EMBED_DIM = 64
+
+
+@pytest.fixture(autouse=True)
+def reader_without_a_mac(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The sandbox is macOS's. Elsewhere (CI) the Mac app's reader runs as its own process without it; the sandbox's
+    own tests are skipped there."""
+    if sys.platform != "darwin":
+        monkeypatch.setattr(sandbox, "command", lambda work, models: [sys.executable, "-I", "-X", "utf8"])
 
 
 @pytest.fixture(autouse=True)

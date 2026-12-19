@@ -13,11 +13,16 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any
 
+from pydantic import ConfigDict
+
 HEADERS = ("from", "to", "cc", "date", "subject")
 
 
 @dataclass
 class EmailParts:
+    # Attachments are bytes, and these cross from the sandboxed reader as JSON (ingestion/reader).
+    __pydantic_config__ = ConfigDict(ser_json_bytes="base64", val_json_bytes="base64")
+
     headers: dict[str, str]
     body: str
     attachments: list[tuple[str, bytes]] = field(default_factory=list)

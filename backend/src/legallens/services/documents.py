@@ -12,7 +12,6 @@ from dataclasses import dataclass
 from pathlib import Path, PurePath
 from typing import BinaryIO
 
-import pymupdf
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -20,8 +19,9 @@ from legallens.config import Settings
 from legallens.db.models import Chunk, DefinedTerm, Document, Job, Matter
 from legallens.errors import ApiError
 from legallens.ids import new_id
+from legallens.ingestion import reader
 from legallens.ingestion.scanner import Scanner, ScannerUnavailable
-from legallens.ingestion.sniff import sniff
+from legallens.ingestion.sniff import BY_KIND
 from legallens.jobs.queue import enqueue
 from legallens.schemas.common import ErrorInfo
 from legallens.schemas.documents import Coverage, DocumentDetailOut, DocumentOut, HiddenContentNotice
@@ -65,21 +65,27 @@ def spool(stream: BinaryIO, settings: Settings) -> tuple[Path, str, int]:
     return target, digest.hexdigest(), size
 
 
-def _pdf_pages(path: Path, settings: Settings) -> int:
+def _inspect(path: Path, settings: Settings) -> reader.Inspection:
+    """The file's type and page count. In the Mac app a sandboxed process looks, not this one (DT-6.5)."""
     try:
-        with pymupdf.open(path) as pdf:
-            if pdf.needs_pass:
-                raise ApiError(
-                    422, "unreadable_file", "This PDF is password-protected. Remove the password and add it again."
-                )
-            pages = pdf.page_count
-    except ApiError:
-        raise
-    except Exception as exc:
-        raise ApiError(422, "unreadable_file", "This PDF can't be opened. It may be damaged.") from exc
-    if pages > settings.max_pages:
-        raise ApiError(413, "too_many_pages", f"PDFs can have up to {settings.max_pages} pages; this one has {pages}.")
-    return pages
+        return reader.inspect(path, settings)
+    except reader.ReaderUnavailable as exc:
+        raise ApiError(
+            503, "reader_unavailable", "LegalLens couldn't start its safe reader, so this file wasn't added."
+        ) from exc
+    except (reader.ReaderFailed, reader.ReaderLimit) as exc:
+        raise ApiError(422, "unreadable_file", "This file can't be opened. It may be damaged.") from exc
+
+
+def _pdf_pages(found: reader.Inspection, settings: Settings) -> int:
+    if found.problem == "password":
+        raise ApiError(422, "unreadable_file", "This PDF is password-protected. Remove the password and add it again.")
+    if found.pages is None:
+        raise ApiError(422, "unreadable_file", "This PDF can't be opened. It may be damaged.")
+    if found.pages > settings.max_pages:
+        message = f"PDFs can have up to {settings.max_pages} pages; this one has {found.pages}."
+        raise ApiError(413, "too_many_pages", message)
+    return found.pages
 
 
 def accept_file(
@@ -98,14 +104,15 @@ def accept_file(
 ) -> Accepted:
     """Takes ownership of temp_path: it ends up stored, quarantined or deleted."""
     try:
-        file_type = sniff(temp_path)
+        found = _inspect(temp_path, settings)
+        file_type = BY_KIND.get(found.kind) if found.kind else None
         if file_type is None:
             raise ApiError(
                 415, "unsupported_type", "LegalLens accepts PDF, Word (.docx), email (.eml, .msg) and text files."
             )
         if size == 0:
             raise ApiError(422, "unreadable_file", "This file is empty.")
-        pages = _pdf_pages(temp_path, settings) if file_type.kind == "pdf" else None
+        pages = _pdf_pages(found, settings) if file_type.kind == "pdf" else None
         existing = db.execute(
             select(Document).where(Document.matter_id == matter_id, Document.sha256 == sha256)
         ).scalar_one_or_none()

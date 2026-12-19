@@ -15,8 +15,8 @@ from typing import Any
 from sqlalchemy import delete, text
 
 from legallens.db.models import Chunk, DefinedTerm, DocPage, Document
-from legallens.ingestion import chunker, coverage, email, hidden, legal
-from legallens.ingestion.convert import Converted, get_converter
+from legallens.ingestion import chunker, coverage, email, hidden, legal, reader
+from legallens.ingestion.convert import Converted
 from legallens.ingestion.convert.text import convert_text, decode
 from legallens.ingestion.scanner import get_scanner
 from legallens.jobs.queue import JobContext, JobError, result_url
@@ -41,8 +41,7 @@ def _set_status(ctx: JobContext, document_id: str, status: str) -> None:
         document.error_json = None
 
 
-def _split_email(ctx: JobContext, document: dict[str, Any], path: Path, workdir: Path) -> Converted:
-    parts = email.parse(path, document["ext"])
+def _split_email(ctx: JobContext, document: dict[str, Any], parts: email.EmailParts, workdir: Path) -> Converted:
     attachments: list[dict[str, Any]] = []
     scanner = get_scanner(ctx.settings)
     for name, data in parts.attachments:
@@ -81,6 +80,19 @@ def _split_email(ctx: JobContext, document: dict[str, Any], path: Path, workdir:
     return converted
 
 
+def _read(ctx: JobContext, source: Path, kind: str, workdir: Path) -> reader.Reading:
+    def progress(pct: int, step: str) -> None:
+        ctx.progress(pct, step, code="ocr" if step.startswith("OCR") else "reading")
+
+    try:
+        return reader.read(source, kind, workdir, ctx.settings, progress)
+    except reader.ReaderUnavailable as exc:
+        message = "LegalLens couldn't start its safe reader, so this document wasn't read."
+        raise JobError("reader_unavailable", message) from exc
+    except reader.ReaderLimit as exc:
+        raise JobError("reader_limit", "This document took too much time or memory to read safely.") from exc
+
+
 def ingest(ctx: JobContext) -> dict[str, Any]:
     document_id = ctx.job.document_id
     if document_id is None:
@@ -107,20 +119,16 @@ def ingest(ctx: JobContext) -> dict[str, Any]:
         source = open_store(settings).materialize(document["storage_path"], workdir)
         kind = document["ext"]
         report = hidden.HiddenReport()
-        if kind in ("eml", "msg"):
-            ctx.progress(10, "Reading the email", code="reading")
-            converted = _split_email(ctx, document, source, workdir)
-        elif kind == "txt":
+        if kind == "txt":
             converted = convert_text(decode(source.read_bytes()))
         else:
-            ctx.progress(10, "Checking for hidden content", code="checking")
-            sanitized, report = hidden.sanitize(source, kind, workdir)
-            ctx.progress(20, "Reading pages", code="reading")
-            converted = get_converter(settings).convert(
-                sanitized,
-                kind,
-                lambda pct, step: ctx.progress(pct, step, code="ocr" if step.startswith("OCR") else "reading"),
-            )
+            reading = _read(ctx, source, kind, workdir)
+            report = reading.hidden
+            if reading.email is not None:
+                converted = _split_email(ctx, document, reading.email, workdir)
+            else:
+                assert reading.converted is not None
+                converted = reading.converted
         ctx.check_cancelled()
 
         ctx.progress(60, "Finding structure", code="indexing")

@@ -165,7 +165,8 @@ src/legallens/
   services/        business logic: matters, chat turns, documents, deletion, drafts, summaries, audit, events
   db/              models, engine (WAL, sqlite-vec), matter-scope guard, migrations helper
   migrations/      Alembic (FTS5, vec0 and the audit triggers are raw SQL)
-  ingestion/       sniff, scanner, hidden content, email, triage, OCR, converters, legal structure, chunker
+  ingestion/       sniff, scanner, hidden content, email, triage, OCR, converters, legal structure, chunker;
+                   reader/ opens outside files, sandboxed in the Mac app (DEC-118)
   search/          FTS query builder, hybrid search with RRF, scope labels, pinpoints, sentence choice
   orchestrator/    the Orchestrator interface and the stub
   drafting/        placeholders, authority detection, checks, templates, .docx export

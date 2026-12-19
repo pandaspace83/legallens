@@ -160,8 +160,10 @@ elsewhere, but the process still has the Mac user's own permissions. An OS-level
       *Done 2026-12-19: seven findings fixed, one high one open (DT-6.5). Until it is built, only the owner's own
       documents.*
 - [ ] **DT-6.4** Amend DEC-73 and DEC-95 to say which real documents desktop mode may hold.
-- [ ] **DT-6.5 Read documents in a sandbox** that fails closed: the gap named in the engineering review.
-      **Plan written 2026-12-19, waiting for the owner's go-ahead.** Steps below.
+- [x] **DT-6.5 Read documents in a sandbox** that fails closed: the gap named in the engineering review.
+      *Built 2026-12-19 (DEC-118), with the plan's recommendations: the Mac app only, one reader per document. Output is
+      identical to reading without the sandbox on every sample; each document takes about 10 seconds longer (Docling
+      loads each time); the reader peaked at 1.6 GB. The plan is kept below.*
 
 ### DT-6.5: the plan
 
