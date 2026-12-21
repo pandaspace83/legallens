@@ -1,6 +1,8 @@
 # LegalLens on Azure: step by step
 
-> **Status:** Draft 2026-10-28, waiting for your go-ahead on AZ-0 · **You click, Claude guides.**
+> **Status:** Draft 2026-10-28; still waiting for your go-ahead on AZ-0 (2026-12-21), so no step is ticked. The code gaps
+> from the hosted-launch review were fixed on 2026-12-21 ([PRODUCTION_READINESS_AUDIT.md](PRODUCTION_READINESS_AUDIT.md));
+> what is left there needs your decisions or setup outside the code · **You click, Claude guides.**
 > IDs: `AZ-<phase>.<n>`. Related decisions: DEC-96 and DEC-103 ($5 cap on Claude calls; Azure gets its own budget,
 > set at AZ-0.1), DEC-95 (public or synthetic documents only), DEC-73 (no real client data yet). Images and the
 > compose file are already on `main` ([backend/DOCKER.md](backend/DOCKER.md), [docker-compose.yml](docker-compose.yml)).
