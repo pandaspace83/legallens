@@ -22,6 +22,10 @@ Decisions live in [IDEAS.md](IDEAS.md) (`DEC-nn`, never renumbered). Architectur
   pass; an exception needs a reason and an end date in `osv-scanner.toml`. Documents never enter Git
   (`scripts/check_no_real_docs.py`).
 - **Git.** Commit or push only when asked. Never `git add -A` blindly: look at `git status` first.
+- **After a merge.** GitHub deletes the merged branch itself (repo setting). Then pull `main`, delete the local branch
+  (`git branch -d`), and remove its worktree (`git worktree remove`) once it has no uncommitted changes. Squash-merged
+  work doesn't show as merged in git, so compare files with the PR's merge commit before deleting. A branch with no PR,
+  or one not in `main`, is never deleted: list it and ask.
 - **Plan first.** For a new phase or a large change, write or update a `*_TODO.md` and wait for a go-ahead.
 
 ## Commands
