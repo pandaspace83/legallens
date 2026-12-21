@@ -124,6 +124,9 @@ class MacScreen:
         else:
             answers = [("Check Again", "again"), ("Open Anyway", "open"), ("Quit", "quit")]
             title = "LegalLens can open, but not everything will work"
+        label = next((p.repair_label for p in problems if p.repair is not None), None)
+        if label:  # the first button is the default one
+            answers.insert(0, (label, "fix"))
         return answers[_alert(title, problems, [label for label, _ in answers])][1]
 
     def window(self, origin: str, on_close: Callable[[], None]) -> MacWindow:

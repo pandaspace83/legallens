@@ -14,12 +14,13 @@ from legallens.db.migrate import upgrade
 from legallens.desktop.checks import Problem, find_problems, unsafe_settings
 from legallens.desktop.instance import Instance
 from legallens.desktop.server import LocalServer
+from legallens.desktop.update import UpdateFailed
 from legallens.logging import configure_logging, log_crashes_by_type
 from legallens.services.dialogs import Dialogs
 
 log = logging.getLogger("legallens.desktop")
 
-Answer = Literal["again", "open", "quit"]
+Answer = Literal["again", "open", "quit", "fix"]
 
 
 class Window(Dialogs, Protocol):
@@ -54,9 +55,42 @@ def _ready(settings: Settings, screen: Screen) -> bool:
     """Shows what is missing until it is fixed, or the lawyer opens LegalLens without it or quits."""
     while problems := find_problems(settings):
         answer = screen.ask(problems)
-        if answer != "again":
+        if answer == "fix":
+            _repair(problems, screen)
+        elif answer != "again":
             return answer == "open" and not any(p.blocks for p in problems)
     return True
+
+
+def _repair(problems: list[Problem], screen: Screen) -> None:
+    """Does what the lawyer agreed to with the button. A failure is told plainly; the checks then run again."""
+    for problem in problems:
+        if problem.repair is None:
+            continue
+        try:
+            problem.repair()
+        except UpdateFailed as failure:
+            screen.tell(_failed(failure))
+        except Exception as exc:
+            log.error("repair_failed", extra={"error_type": type(exc).__name__})
+            screen.tell(Problem(f"The update didn't work ({type(exc).__name__}).", "Nothing was changed. Try again."))
+
+
+def _failed(failure: UpdateFailed) -> Problem:
+    if failure.copy is None:
+        return Problem(
+            "LegalLens couldn't make the safety copy, so it didn't update.",
+            "Nothing was changed. Check that there is room on this Mac, then try again.",
+        )
+    if failure.restored:
+        return Problem(
+            "The update didn't work, and everything is back as it was.",
+            f"A safety copy is in {failure.copy}. Try again, or tell the person who set it up.",
+        )
+    return Problem(
+        "The update didn't work, and LegalLens couldn't put the database back by itself.",
+        f"Your data is safe in the copy {failure.copy}. Don't open LegalLens again until it has been restored.",
+    )
 
 
 def _start(settings: Settings, screen: Screen) -> LocalServer | None:

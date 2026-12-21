@@ -175,7 +175,7 @@ Last full run 2026-11-07: backend 306 passed, frontend 124 passed.
 > Covers DT-4. Build it with `scripts/build_mac_app.sh`, then open **LegalLens** from the Applications folder in your home
 > folder. Use made-up documents for these cases. Make your account when it asks (it gives the command).
 
-- [ ] **TC-42 Open it.** Double-click LegalLens, sign in, then double-click it again.
+- [x] **TC-42 Open it.** *Done 2026-12-21 by the owner: one window, nothing in Terminal or a browser, the same window came back, and the badge shows the new General-mode wording.* Double-click LegalLens, sign in, then double-click it again.
   Check: one window, named LegalLens in the Dock and the menu bar. Nothing opens in Terminal or a browser. Opened again while minimized, the same window comes back.
 - [ ] **TC-43 Save an export.** Export a draft or a summary: save it, export again under the same name, then export and press Cancel.
   Check: the Mac's Save dialog opens each time; the file opens in Word; replacing asks first; after Cancel nothing says it was exported.
@@ -186,6 +186,10 @@ Last full run 2026-11-07: backend 306 passed, frontend 124 passed.
 - [ ] **TC-47 Encryption and backup.** After creating your account: run `legallens key show` and save the key; run
       `legallens backup create` and then `backup verify` (commands in `backend/README.md`, "Encryption"). *Expected:*
       "Restore test passed", and the badge in the app says the data is encrypted.
+- [ ] **TC-48 Update the database.** Needs a throwaway install one version behind (Claude prepares it; never your own
+  data). Open LegalLens on it. *Check:* the alert says LegalLens needs to update its database and shows **Update Now**;
+  after pressing it, a safety copy `legallens-before-update-….llbackup` is in the backup folder and the app opens to
+  the sign-in. Then repeat with a read-only backup folder: it says it couldn't make the copy and changed nothing.
 - [ ] **TC-46 Quit.** Press ⌘Q during a summary, open LegalLens again, and sign in.
   Check: it asks for the full sign-in; the summary starts again by itself.
 

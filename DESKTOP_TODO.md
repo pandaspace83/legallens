@@ -167,6 +167,13 @@ elsewhere, but the process still has the Mac user's own permissions. An OS-level
       identical to reading without the sandbox on every sample; each document takes about 10 seconds longer (Docling
       loads each time); the reader peaked at 1.6 GB. The plan is kept below.*
 
+- [ ] **DT-6.6 The Mac app updates its own database** (DEC-120). Found on 2026-12-21: a release that adds a database
+      change stopped the app with "run this in Terminal". Now the start-up alert has an **Update Now** button. It makes
+      a safety copy in `~/LegalLens Backups`, restores it into a throwaway folder to prove it works, updates, checks the
+      version, and puts the old database back if anything fails. A database from a newer version is never touched.
+      *Built and tested with a real encrypted database one version behind (backend/tests/desktop/test_update.py);
+      still to rehearse in the window on a throwaway install (TC-48).*
+
 ### DT-6.5: the plan
 
 **Goal.** A file that breaks a parser gets nothing: no network, none of the owner's files, no database, no key.

@@ -20,7 +20,7 @@ from sqlalchemy import text
 from legallens.config import Settings
 from legallens.db.crypto import load_key
 from legallens.db.engine import Database
-from legallens.db.migrate import current_revision, head_revision
+from legallens.db.migrate import current_revision
 from legallens.timeutil import utcnow
 
 MANIFEST = "manifest.json"
@@ -64,6 +64,7 @@ def create_backup(settings: Settings, target: Path) -> dict[str, Any]:
             finally:
                 raw.close()
             counts = _counts(database)
+            revision = current_revision(database)  # not the code's: a copy taken before an update is still the old one
         finally:
             database.dispose()
         members: dict[str, str] = {"legallens.db": _sha256(snapshot)}
@@ -86,7 +87,7 @@ def create_backup(settings: Settings, target: Path) -> dict[str, Any]:
             manifest = {
                 "format": 1,
                 "created_at": utcnow().isoformat(),
-                "revision": head_revision(),
+                "revision": revision,
                 "counts": counts,
                 "members": members,
                 "files": len(members),

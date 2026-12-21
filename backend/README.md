@@ -149,6 +149,11 @@ uv run legallens backup create --to /Volumes/<drive>       # the backup never co
 uv run legallens backup verify /Volumes/<drive>/<file>     # restores into a temporary folder and checks it
 ```
 
+**Updates (DEC-120).** When a new version changes the database, the Mac app offers **Update Now** at start-up: a safety
+copy goes to `~/LegalLens Backups` (`LEGALLENS_BACKUP_DIR`), is restored into a throwaway folder to prove it works, and
+only then is the database updated; a failed update is rolled back. A database from a newer version is refused. The old
+command still works: `LEGALLENS_APP_MODE=desktop uv run legallens db upgrade`, but it makes no copy.
+
 Settings are `LEGALLENS_*` environment variables, or a `.env` file; see [`.env.example`](.env.example).
 
 ## macOS notes

@@ -601,6 +601,15 @@ The build plan and what is done so far are in [DESKTOP_TODO.md](DESKTOP_TODO.md)
   so it holds no client or matter details. Whether professional rules and clients allow it is the owner's judgement.
   The web, iPhone and cloud versions stay public or synthetic only (DEC-73, DEC-95), and so does anything the
   assistant uploads or tests with: it does not open the owner's documents.
+- **DEC-120 The Mac app updates its own database, after a safety copy that restores.** *(accepted 2026-12-21)* A new
+  version of LegalLens can change the database, and the lawyer should not need Terminal for that or be able to skip
+  the backup. The start-up alert offers **Update Now**: a full safety copy goes to `~/LegalLens Backups` (outside
+  iCloud, private to the user), the copy is restored into a throwaway folder to prove it works, then the update runs
+  and its result is checked. If anything fails the old database is put back from the copy. A database that is *newer*
+  than the app is never updated or opened, because an older app could damage it. The app never deletes a copy: `backup prune`
+  removes those older than 35 days (FR-MAT-02), and until it is run a deleted matter stays in them.
+  *Rejected:* updating without asking (the lawyer should know a copy is being made) and without a copy.
+
 ## 3. Suggested (SUG)
 
 - **SUG-01 Design the AI layer as separate steps:** For example ingest → retrieve → answer with citations → check
