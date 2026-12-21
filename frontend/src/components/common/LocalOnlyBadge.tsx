@@ -42,7 +42,7 @@ export function LocalOnlyBadge() {
               {claude
                 ? 'Claude answers, so the question and the passages it needs are sent to Anthropic. Use public or synthetic documents only.'
                 : general
-                  ? 'Only a question you ask in General mode leaves it. That goes to Anthropic exactly as you typed it.'
+                  ? 'The only thing that leaves this Mac is a question you ask in General mode, which goes to Anthropic exactly as you typed it.'
                   : 'Your documents, questions and drafts are processed and stored on this machine only.'}
             </p>
           </div>
