@@ -135,6 +135,8 @@ def test_a_damaged_safety_copy_is_not_trusted(old_install: Settings, monkeypatch
         update.update_database(old_install)
     assert failure.value.copy is None
     assert _version(old_install) == PREVIOUS  # the update never started
+    assert not list(old_install.backup_dir.glob("*.llbackup"))  # nothing looks like a good copy
+    assert len(list(old_install.backup_dir.glob("*.llbackup.unverified"))) == 1
 
 
 def test_a_failure_that_cannot_be_undone_says_so(old_install: Settings, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -176,3 +178,31 @@ def test_a_failed_button_is_told_plainly_and_asks_again(old_install: Settings, m
     [told] = screen.told
     assert "couldn't make the safety copy" in told.title and "Nothing was changed" in told.fix
     assert len(screen.asked) == 2 and _version(old_install) == PREVIOUS
+
+
+def test_a_half_written_copy_is_removed(old_install: Settings, monkeypatch: pytest.MonkeyPatch) -> None:
+    def disk_full(settings: Settings, target: Path) -> dict[str, object]:
+        target.with_name(target.name + ".partial").write_bytes(b"\0" * 1024)
+        raise OSError("no space left on device")
+
+    monkeypatch.setattr(update, "create_backup", disk_full)
+    with pytest.raises(update.UpdateFailed) as failure:
+        update.update_database(old_install)
+    assert failure.value.copy is None and not list(old_install.backup_dir.iterdir())
+    assert _version(old_install) == PREVIOUS
+
+
+def test_the_restore_test_runs_in_the_apps_own_temporary_folder(
+    old_install: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """It writes the database key into its folder; that folder is emptied at every start, so a crash leaves no key."""
+    seen: list[Path | None] = []
+
+    def spy(path: Path, *, key: str | None = None, work_dir: Path | None = None) -> list[str]:
+        seen.append(work_dir)
+        return verify_backup(path, key=key, work_dir=work_dir)
+
+    monkeypatch.setattr(update, "verify_backup", spy)
+    update.update_database(old_install)
+    assert seen == [old_install.tmp_dir]
+    assert not list(old_install.tmp_dir.iterdir())  # and it cleaned up after itself

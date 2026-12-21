@@ -73,14 +73,17 @@ def _repair(problems: list[Problem], screen: Screen) -> None:
             screen.tell(_failed(failure))
         except Exception as exc:
             log.error("repair_failed", extra={"error_type": type(exc).__name__})
-            screen.tell(Problem(f"The update didn't work ({type(exc).__name__}).", "Nothing was changed. Try again."))
+            screen.tell(
+                Problem(f"That didn't work ({type(exc).__name__}).", "Try again, or tell the person who set it up.")
+            )
 
 
 def _failed(failure: UpdateFailed) -> Problem:
     if failure.copy is None:
         return Problem(
             "LegalLens couldn't make the safety copy, so it didn't update.",
-            "Nothing was changed. Check that there is room on this Mac, then try again.",
+            "Nothing was changed. Check that there is room on this Mac and that LegalLens can write to its backup"
+            " folder, then try again.",
         )
     if failure.restored:
         return Problem(

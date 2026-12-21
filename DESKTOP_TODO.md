@@ -171,8 +171,10 @@ elsewhere, but the process still has the Mac user's own permissions. An OS-level
       change stopped the app with "run this in Terminal". Now the start-up alert has an **Update Now** button. It makes
       a safety copy in `~/LegalLens Backups`, restores it into a throwaway folder to prove it works, updates, checks the
       version, and puts the old database back if anything fails. A database from a newer version is never touched.
-      *Built and tested with a real encrypted database one version behind (backend/tests/desktop/test_update.py);
-      still to rehearse in the window on a throwaway install (TC-48).*
+      *Built and tested with a real encrypted database one version behind (backend/tests/desktop/test_update.py).
+      Reviewed on Opus the same day: the restore test now runs in the app's own temporary folder (it writes the key
+      there), a half-written copy is removed, an untested one is renamed `.unverified`, and the alert says not to quit.
+      Still to do: rehearse in the window on a throwaway install (TC-48); a progress window (later).*
 
 ### DT-6.5: the plan
 

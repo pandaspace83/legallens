@@ -608,6 +608,9 @@ The build plan and what is done so far are in [DESKTOP_TODO.md](DESKTOP_TODO.md)
   and its result is checked. If anything fails the old database is put back from the copy. A database that is *newer*
   than the app is never updated or opened, because an older app could damage it. The app never deletes a copy: `backup prune`
   removes those older than 35 days (FR-MAT-02), and until it is run a deleted matter stays in them.
+  The restore test runs in the app's own temporary folder, because it writes the key there and that folder is emptied
+  at every start. A copy that fails its restore test is kept as `.unverified`. Migrations on SQLite are not one
+  transaction, so the alert says not to quit during the update; a progress window is for later.
   *Rejected:* updating without asking (the lawyer should know a copy is being made) and without a copy.
 
 ## 3. Suggested (SUG)

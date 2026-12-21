@@ -50,8 +50,8 @@ def _database(settings: Settings) -> Problem | None:
                 return Problem(
                     "LegalLens has a new version and needs to update your database.",
                     f"It first makes a safety copy in {settings.backup_dir} and checks that the copy restores. Then it"
-                    " updates, which can take a minute. If anything goes wrong it puts everything back. Nothing"
-                    " leaves this Mac.",
+                    " updates. This can take a few minutes: don't quit LegalLens until it opens. If anything goes"
+                    " wrong it puts everything back. Nothing leaves this Mac.",
                     blocks=True,
                     repair=lambda: update_database(settings),
                     repair_label="Update Now",

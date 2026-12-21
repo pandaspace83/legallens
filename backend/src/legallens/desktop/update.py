@@ -55,8 +55,22 @@ def _safety_copy(settings: Settings) -> Path:
         raise ValueError("The database is not encrypted.")
     settings.backup_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
     target = settings.backup_dir / f"legallens-before-update-{utcnow():%Y%m%d-%H%M%S}.llbackup"
-    create_backup(settings, target)
-    verify_backup(target, key=key)
+    try:
+        create_backup(settings, target)
+    except Exception:
+        # A half-written copy is no use, and it may hold the space that ran out.
+        target.with_name(target.name + ".partial").unlink(missing_ok=True)
+        raise
+    # The restore test writes the database key into its folder. The app's own temporary folder is private to this
+    # user and emptied at every start, so a crash in the middle leaves nothing behind for long.
+    settings.tmp_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        verify_backup(target, key=key, work_dir=settings.tmp_dir)
+    except Exception:
+        # Kept, since it may be fine, but under a name that says it was not proven to restore.
+        if target.exists():
+            target.rename(target.with_name(target.name + ".unverified"))
+        raise
     return target
 
 

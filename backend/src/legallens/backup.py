@@ -152,14 +152,15 @@ def restore_backup(path: Path, to: Path, *, key: str | None = None) -> list[str]
     return lines
 
 
-def verify_backup(path: Path, *, key: str | None = None) -> list[str]:
-    """A restore into a throwaway folder, then removed."""
+def verify_backup(path: Path, *, key: str | None = None, work_dir: Path | None = None) -> list[str]:
+    """A restore into a throwaway folder, then removed. The restore writes the key into that folder, so a caller that
+    can clean up after a crash passes a private folder of its own (`work_dir`); the default is the system's."""
     use = key
     if use is None:
         from legallens.config import get_settings
 
         use = load_key(get_settings().db_path, create=False)
-    work = Path(tempfile.mkdtemp(prefix="restore-test-"))
+    work = Path(tempfile.mkdtemp(prefix="restore-test-", dir=work_dir))
     try:
         return [*restore_backup(path, work / "data", key=use), "Restore test passed."]
     finally:
