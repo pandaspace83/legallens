@@ -65,3 +65,8 @@ backend/env.docker
 
 # Personal learning tracking, kept on my laptop only
 LEARNING_JOURNAL.md
+
+# My Claude Code settings and its scratch worktrees stay on my laptop (the agent in .claude/agents is committed)
+.claude/settings.json
+.claude/settings.local.json
+.claude/worktrees/
