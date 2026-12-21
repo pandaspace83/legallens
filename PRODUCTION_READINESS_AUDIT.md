@@ -2,6 +2,10 @@
 
 > **Status:** 2026-11-11. The review read commit `f6cb094`; the fixes in section 2 sit on top of `9fed7f7`, which
 > added the Capacitor iOS shell (`frontend/ios/`, AS-4.1). That shell was not part of this review.
+> **Brought onto `main` 2026-12-21.** The report and its fixes are as written on 2026-11-11, about the hosted web
+> app. The Mac app's own review is [docs/ENGINEERING_REVIEW.md](docs/ENGINEERING_REVIEW.md) (DT-6.3). Where the two
+> met, the fixes were combined: `/docs` is off in the Mac app and in `prod`, and the worker keeps both its
+> leave-when-idle exit and the rule that no single error ends it.
 > **How it was made:** 11 review agents, one per discipline, each read the code for its topics and gave every topic
 > its own verdict. Their findings are merged here. The fixes in section 2 were then applied and tested.
 
