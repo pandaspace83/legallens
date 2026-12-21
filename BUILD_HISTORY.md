@@ -16,7 +16,7 @@ this page does. Every date comes from one of three records:
 
 - **Direction.** I wrote the prompts that drove every phase, from the first idea to the Claude-native phase, and
   guided the work: I answered the design questions, decided or approved the choices recorded in [IDEAS.md](IDEAS.md)
-  (96 numbered decisions so far), and reviewed and tested each phase.
+  (119 numbered decisions so far), and reviewed and tested each phase.
 - **Method.** Spec first: ideas, then a BRD, then the architecture, then a TODO plan for each layer that I approved
   before any code was written, then tests at every layer and an audit of what was built against the BRD.
 - **AI pair.** The code was written with Claude Code, and every commit credits it as co-author. From 23 October the
@@ -46,7 +46,16 @@ gantt
     End-to-end map, human test checklist   :done, 2026-10-21, 2026-10-23
     Real court opinions, defects fixed     :done, 2026-10-22, 2026-10-24
     section Claude-native phase
-    Decisions, plan, CLAUDE.md, journal    :active, 2026-10-23, 2026-10-27
+    Decisions, plan, CLAUDE.md, journal    :done, 2026-10-23, 2026-10-29
+    Claude behind a setting, cost guard, consent (CN-2) :done, 2026-11-04, 2026-11-06
+    section iPhone app
+    App Store plan, phone sign-in, CORS (AS-0 to AS-3) :done, 2026-11-01, 2026-11-10
+    iOS shell, Keychain, Face ID (AS-4.1, AS-4.2) :done, 2026-11-11, 2026-11-12
+    section Mac app
+    Decisions and plan (DT-0)              :done, 2026-12-18, 1d
+    Switch, one folder, General questions (DT-1 to DT-3) :done, 2026-12-18, 1d
+    Window, encryption, review, sandbox (DT-4 to DT-6) :done, 2026-12-19, 1d
+    Hosted-launch hardening, branch cleanup :done, 2026-12-21, 1d
 ```
 
 ## Day by day
@@ -67,7 +76,16 @@ gantt
 | 21 Oct | An end-to-end map: mind map, layers, data model and sequence diagrams. | [LegalLens_EndToEnd_Map.md](architecture/LegalLens_EndToEnd_Map.md) |
 | 22 Oct | A human test checklist and end-to-end UI testing. I asked why no defect had been found, then ran a real published court opinion through the app, which exposed real defects. | [HUMAN_TEST_CHECKLIST.md](test-evidence/HUMAN_TEST_CHECKLIST.md) |
 | 23 Oct | Fixed the defects from a second real opinion (In re E.S., Iowa 2026). Built a summary golden test and tuned it. Started the Claude-native phase: decisions DEC-94 to DEC-96 (Claude behind a setting, public or synthetic documents only, a $5 spending cap), a step-by-step plan, `CLAUDE.md` and a learning journal. From here, each change is its own pull request. | [`6c8ddaf`](https://github.com/pandaspace83/legallens/commit/6c8ddaf), PRs [#1](https://github.com/pandaspace83/legallens/pull/1), [#2](https://github.com/pandaspace83/legallens/pull/2), [#3](https://github.com/pandaspace83/legallens/pull/3) |
-| From 26 Oct | The Claude-native phase continues, one step and one pull request at a time. | [PHASE2_TODO.md](PHASE2_TODO.md) |
+| 28 to 29 Oct | Split CLAUDE.md by folder and wrote down why LegalLens goes Claude-native. Wrote the Azure plan. CI now makes HTML test reports and checks that the Docker images build. | [#1](https://github.com/pandaspace83/legallens/pull/1), [#2](https://github.com/pandaspace83/legallens/pull/2), [#3](https://github.com/pandaspace83/legallens/pull/3) |
+| 4 Nov | Claude can now answer behind a setting (CN-2.2); local models stay the default. Wrote the App Store plan. Changed the spend rule: the $5 cap covers Claude calls only (DEC-103). | [#4](https://github.com/pandaspace83/legallens/pull/4) |
+| 6 Nov | Added the Claude spend guard (CN-2.3), a no-outside-connection test that knows which provider is on (CN-2.4), and ticked CN-2.1 to CN-2.5. The app's API address became configurable for a phone client (AS-3.1). | [#5](https://github.com/pandaspace83/legallens/pull/5), [#6](https://github.com/pandaspace83/legallens/pull/6), [#7](https://github.com/pandaspace83/legallens/pull/7), [#8](https://github.com/pandaspace83/legallens/pull/8) |
+| 7 Nov | Phone sign-in with a bearer token while the browser keeps its cookie (DEC-104); matter events over fetch; CORS for the iOS app's origin only. | [#9](https://github.com/pandaspace83/legallens/pull/9), [#10](https://github.com/pandaspace83/legallens/pull/10), [#11](https://github.com/pandaspace83/legallens/pull/11) |
+| 10 to 12 Nov | Agreement before anything reaches Claude (DEC-105); a reminder to check AI output. Added Capacitor and the iOS project, safe areas and a Keychain session token, then Face ID guarding the saved sign-in (DEC-107). A production-readiness review of 111 topics was written on 11 Nov and kept on a branch. | [#12](https://github.com/pandaspace83/legallens/pull/12), [#13](https://github.com/pandaspace83/legallens/pull/13), [#14](https://github.com/pandaspace83/legallens/pull/14), [#15](https://github.com/pandaspace83/legallens/pull/15), [#16](https://github.com/pandaspace83/legallens/pull/16) |
+| 13 Nov to 17 Dec | No commits in this repository. | `git log` on `main` |
+| 18 Dec | Decided the Mac app: one codebase with a web/desktop switch, one document folder, document text stays on the Mac (DEC-108 to DEC-115). Built the switch, the unsafe-settings checks, folder-only reading and its screens, and General questions to Claude. Added supply-chain checks (DEC-116) and fixed the 18 tar alerts. One real Claude question cost $0.0003 (checked on the account). | [#17](https://github.com/pandaspace83/legallens/pull/17), [#18](https://github.com/pandaspace83/legallens/pull/18), [#19](https://github.com/pandaspace83/legallens/pull/19), [#36](https://github.com/pandaspace83/legallens/pull/36), [#37](https://github.com/pandaspace83/legallens/pull/37), [#38](https://github.com/pandaspace83/legallens/pull/38), [#39](https://github.com/pandaspace83/legallens/pull/39), [#40](https://github.com/pandaspace83/legallens/pull/40), [#41](https://github.com/pandaspace83/legallens/pull/41), [#43](https://github.com/pandaspace83/legallens/pull/43) |
+| 19 Dec | The Mac app in its own window, with a faster first question and Mac wording. The database and files are encrypted from the start (DEC-117). Golden set on the local model: 27 of 27, 10 of 10 "not found". A security and privacy review found seven problems, all fixed. Documents are now read in a sandbox (DEC-118). Decided that the Mac app may hold the owner's own matters (DEC-119). | [#44](https://github.com/pandaspace83/legallens/pull/44), [#45](https://github.com/pandaspace83/legallens/pull/45), [#46](https://github.com/pandaspace83/legallens/pull/46), [#47](https://github.com/pandaspace83/legallens/pull/47), [#48](https://github.com/pandaspace83/legallens/pull/48), [#49](https://github.com/pandaspace83/legallens/pull/49), [#50](https://github.com/pandaspace83/legallens/pull/50), [#51](https://github.com/pandaspace83/legallens/pull/51) |
+| 21 Dec | Said plainly what leaves the Mac in General mode; gave the slowest tests more time on a busy machine. Added an after-a-merge cleanup rule and removed about 50 merged branches. Merged the hosted-launch hardening from the 11 Nov review (probes, startup guards, session reset) with the Mac app's settings. | [#52](https://github.com/pandaspace83/legallens/pull/52), [#53](https://github.com/pandaspace83/legallens/pull/53), [#54](https://github.com/pandaspace83/legallens/pull/54), [#55](https://github.com/pandaspace83/legallens/pull/55) |
+| Next | Hand tests of the Mac app (TC-42 to TC-47), then a scheduled backup. See [Where we are](README.md#where-we-are). | [DESKTOP_TODO.md](DESKTOP_TODO.md) |
 
 ## Milestones
 
@@ -78,3 +96,5 @@ existed; nothing was rewritten.
   BRD requirements met, 27 of 27 UI cases, golden set 27 of 27 verified, CI green.
 - **v0.1.1: tested on real opinions** (23 Oct, [`95bf95e`](https://github.com/pandaspace83/legallens/commit/95bf95e)).
   Defects from real published opinions fixed; a summary golden test.
+- **pre-desktop-mode** (18 Dec, [`1230518`](https://github.com/pandaspace83/legallens/commit/1230518)). `main` as it was
+  before any desktop-mode code; the web app can be restored to exactly this state.

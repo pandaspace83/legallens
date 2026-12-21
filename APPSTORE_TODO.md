@@ -1,6 +1,8 @@
 # LegalLens on the App Store: step by step
 
-> **Status:** AS-0 decided 2026-11-01 (DEC-97 to DEC-102); AS-1 done 2026-11-03; next is AS-2 · **You do it, Claude guides.**
+> **Status (2026-12-21):** AS-0 decided 2026-11-01 (DEC-97 to DEC-102); AS-1 done 2026-11-03; AS-2.1 and AS-3 done (except
+> AS-3.7); AS-4.1, AS-4.2a and AS-4.2b done 2026-11-11 to 12. Nothing was built between 12 Nov and 18 Dec, and the Mac app
+> came first. Not started: AS-2.2 to AS-2.4 (hosting), AS-4.3 on, AS-5 on · **You do it, Claude guides.**
 > IDs: `AS-<phase>.<n>`. Builds on [PHASE2_TODO.md](PHASE2_TODO.md) (Claude behind a setting) and
 > [AZURE_TODO.md](AZURE_TODO.md) (hosting). Decisions that bind it: DEC-08 and DEC-94 (what may leave the machine),
 > DEC-73 and DEC-95 (no real client data), DEC-96 ($5 cap), DEC-68 (no document text in logs).
@@ -94,8 +96,9 @@ runs somewhere else**. Three things change before any Xcode work:
 
 ## AS-2: A backend a phone can reach · Sonnet, Opus for AS-2.3
 
-- [ ] **AS-2.1 Claude behind the setting:** PHASE2_TODO CN-2.1 to CN-2.5 (key, `ClaudeChat`, cost guard,
+- [x] **AS-2.1 Claude behind the setting:** PHASE2_TODO CN-2.1 to CN-2.5 (key, `ClaudeChat`, cost guard,
       provider-aware outbound test, first real call). *Check:* CN-2.5's check.
+      *Done: CN-2.1 to CN-2.5 are ticked in PHASE2_TODO (by 2026-11-06).*
 - [ ] **AS-2.2 Hosting:** AZURE_TODO AZ-0 to AZ-5, with three changes for a phone: `LEGALLENS_AUTH_MODE=real` (dev
       sign-in accepts any password); a public HTTPS address (an IP allow-list blocks a phone on cellular); and memory
       for the embedding and reranker models, measured before choosing the size. *Check:* `/api/v1/health` returns 200

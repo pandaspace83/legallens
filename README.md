@@ -17,6 +17,21 @@ A local-first assistant for lawyers: ask questions of a matter's documents with 
 
 Plans and their status: [`BACKEND_TODO.md`](BACKEND_TODO.md), [`FRONTEND_TODO.md`](FRONTEND_TODO.md), [`INTEGRATION_TODO.md`](INTEGRATION_TODO.md). Decisions: [`IDEAS.md`](IDEAS.md).
 
+## Where we are
+
+*As of 2026-12-21. Each plan's own status line is the record; this table only points to them.*
+
+| Part | State | Plan |
+| --- | --- | --- |
+| Web app (local models, synthetic documents) | Built and tested; unchanged by the Mac app work | [`CLOSEOUT_TODO.md`](CLOSEOUT_TODO.md) |
+| Mac app | DT-0 to DT-6 done and checked. Open: hand tests TC-42 to TC-47, a scheduled backup. Later: another Mac, a signed installer (DT-7) | [`DESKTOP_TODO.md`](DESKTOP_TODO.md) |
+| Claude behind a setting | CN-2.1 to CN-2.5 done; CN-2.6 and Phases C and D not started | [`PHASE2_TODO.md`](PHASE2_TODO.md) |
+| iPhone app | Phone sign-in, iOS shell and Face ID done (AS-3, AS-4.1, AS-4.2); hosting and the store steps not started | [`APPSTORE_TODO.md`](APPSTORE_TODO.md) |
+| Cloud (Azure) | A plan only; waiting for your go-ahead on AZ-0, nothing created | [`AZURE_TODO.md`](AZURE_TODO.md) |
+| Hosted-launch review | Code fixes merged 2026-12-21; the rest needs decisions or setup | [`PRODUCTION_READINESS_AUDIT.md`](PRODUCTION_READINESS_AUDIT.md) |
+
+The dated story is in [`BUILD_HISTORY.md`](BUILD_HISTORY.md).
+
 ## First-time setup
 
 macOS on Apple silicon. Backend setup (Python, ClamAV, the Docling models, a seeded database) is in [`backend/README.md`](backend/README.md#first-time-setup-macos-apple-silicon). Frontend:
@@ -38,8 +53,8 @@ Sign in with `lawyer@legallens.local`, any password, then any six digits.
 
 ## Run it as a Mac app (desktop mode)
 
-Its own window, its own data, real sign-in, and documents from one folder only (DEC-108 to DEC-115). Still being built:
-see [`DESKTOP_TODO.md`](DESKTOP_TODO.md). It may hold real documents under the conditions in DEC-119.
+Its own window, its own data, real sign-in, and documents from one folder only (DEC-108 to DEC-115). Built and checked
+through DT-6 (2026-12-19); see [`DESKTOP_TODO.md`](DESKTOP_TODO.md). It may hold real documents under the conditions in DEC-119.
 
 ```bash
 scripts/build_mac_app.sh                  # puts LegalLens.app in ~/Applications; needs Xcode's command line tools

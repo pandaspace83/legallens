@@ -1,6 +1,8 @@
 # LegalLens Phase 2: Claude-native, guided step by step
 
-> **Status:** Draft 2026-10-23, waiting for your go-ahead on Step 1 · **You build, Claude guides.**
+> **Status:** CN-2.1 to CN-2.5 done by 2026-11-06 (Claude behind a setting, cost guard, first real call). Not started: the
+> CN-1.x practice items, CN-2.6, Phases C and D. The Mac app ([DESKTOP_TODO.md](DESKTOP_TODO.md)) and the iPhone app
+> ([APPSTORE_TODO.md](APPSTORE_TODO.md)) were built alongside · **You build, Claude guides.**
 > IDs: `CN-<phase>.<n>`. Decisions: DEC-94 (Claude behind a setting), DEC-95 (public or synthetic documents only, ask
 > before any upload), DEC-96 ($5 cap) in [IDEAS.md](IDEAS.md).
 
