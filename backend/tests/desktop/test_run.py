@@ -209,14 +209,14 @@ def test_search_and_reading_models(settings: Settings, tmp_path: Path) -> None:
     assert "read and search documents" in titles(settings)
 
 
-def test_the_database_needs_an_update(settings: Settings) -> None:
+def test_a_database_that_is_not_one_of_ours_is_not_updated(settings: Settings) -> None:
     import sqlite3
 
     with sqlite3.connect(settings.db_path) as db:
-        db.execute("UPDATE alembic_version SET version_num = 'older'")
+        db.execute("UPDATE alembic_version SET version_num = 'from-another-version'")
     [problem] = checks.find_problems(settings)
-    assert problem.blocks and "another version" in problem.title
-    assert "LEGALLENS_APP_MODE=desktop uv run legallens db upgrade" in problem.fix
+    assert problem.blocks and "newer version" in problem.title
+    assert problem.repair is None  # the button is only for a database that is behind (test_update.py)
 
 
 def test_a_damaged_database_is_named_by_type(settings: Settings) -> None:

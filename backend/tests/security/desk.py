@@ -41,6 +41,7 @@ def desktop(tmp_path: Path, **overrides: Any) -> Settings:
     values: dict[str, Any] = {
         "app_mode": "desktop",
         "data_dir": tmp_path / "data",
+        "backup_dir": tmp_path / "backups",
         "documents_dir": tmp_path / "docs",
         "converter": "fast",
         "embedder": "hash",

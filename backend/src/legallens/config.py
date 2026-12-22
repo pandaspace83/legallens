@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     # Which app this is (DEC-108). "web" is the browser, iPhone and cloud app; "desktop" is the Mac app (DEC-109).
     app_mode: Literal["web", "desktop"] = "web"
     data_dir: Path = Field(default_factory=default_data_dir)
+    # Where the Mac app puts the safety copy it makes before it updates its own database (DT-6.6). Outside the
+    # iCloud-synced folders, and private to this user.
+    backup_dir: Path = Field(default_factory=lambda: Path.home() / "LegalLens Backups")
     host: str = "127.0.0.1"
     port: int = 8000
 

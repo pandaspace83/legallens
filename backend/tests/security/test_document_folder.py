@@ -253,6 +253,19 @@ def test_synced_shared_or_private_places_stop_the_start(tmp_path: Path, home: Pa
         check_startup(desktop(tmp_path, documents_dir=home / place))
 
 
+@pytest.mark.parametrize(
+    "place", ["Desktop/Backups", "Documents/Backups", "Library/Mobile Documents/com~apple~CloudDocs/Backups"]
+)
+def test_a_synced_backup_folder_stops_the_start(tmp_path: Path, home: Path, place: str) -> None:
+    """The safety copy made before a database update holds everything, so it may not sync off this Mac (DEC-120)."""
+    with pytest.raises(UnsafeSettings, match="LEGALLENS_BACKUP_DIR"):
+        check_startup(desktop(tmp_path, backup_dir=home / place))
+
+
+def test_the_usual_backup_folder_is_allowed(tmp_path: Path, home: Path) -> None:
+    check_startup(desktop(tmp_path, backup_dir=home / "LegalLens Backups"))
+
+
 def test_a_link_or_a_relative_path_stops_the_start(tmp_path: Path, home: Path) -> None:
     (home / "sneaky").symlink_to(home / "Documents", target_is_directory=True)
     for place in (home / "sneaky", home / "sneaky" / "Cases", Path("Cases")):

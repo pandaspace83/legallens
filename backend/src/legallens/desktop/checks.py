@@ -1,6 +1,7 @@
 """What to tell the lawyer before the window opens (DT-4.3): what is missing, and what to do about it."""
 
 import shlex
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -9,8 +10,8 @@ from sqlalchemy import func, select
 from legallens.config import Settings
 from legallens.db.convert import is_plain
 from legallens.db.engine import Database
-from legallens.db.migrate import current_revision, head_revision
 from legallens.db.models import User
+from legallens.desktop.update import state, update_database
 from legallens.ingestion import reader
 from legallens.ingestion.scanner import get_scanner
 from legallens.models import hf
@@ -25,6 +26,8 @@ class Problem:
     title: str
     fix: str
     blocks: bool = False  # LegalLens can't be used at all until this is fixed
+    repair: Callable[[], object] | None = None  # what the button does, when LegalLens can fix it by itself
+    repair_label: str = ""
 
 
 def _in_terminal(arguments: str) -> str:
@@ -42,11 +45,21 @@ def _database(settings: Settings) -> Problem | None:
             )
         database = Database(settings.db_path)
         try:
-            if current_revision(database) != head_revision():
+            version = state(database)
+            if version == "older":
                 return Problem(
-                    "The database is from another version of LegalLens.",
-                    f"Copy the folder {settings.data_dir} as a backup, then run this in Terminal:\n"
-                    f"{_in_terminal('db upgrade')}",
+                    "LegalLens has a new version and needs to update your database.",
+                    f"It first makes a safety copy in {settings.backup_dir} and checks that the copy restores. Then it"
+                    " updates. This can take a few minutes: don't quit LegalLens until it opens. If anything goes"
+                    " wrong it puts everything back. Nothing leaves this Mac.",
+                    blocks=True,
+                    repair=lambda: update_database(settings),
+                    repair_label="Update Now",
+                )
+            if version == "newer_or_unknown":
+                return Problem(
+                    "The database is from a newer version of LegalLens.",
+                    "Open the newer LegalLens, or restore a backup. Opening it with this older one could damage it.",
                     blocks=True,
                 )
             with database.read() as db:
