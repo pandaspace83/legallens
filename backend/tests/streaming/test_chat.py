@@ -9,6 +9,7 @@ import uuid
 import httpx
 import pytest
 
+from legallens.samples.generate import write_sample
 from tests.conftest import Api, LiveServer, parse_sse, read_sse
 
 
@@ -259,3 +260,33 @@ def test_matter_event_stream(live_server: LiveServer, samples_dir) -> None:  # t
                     break
         assert "event: job.progress" in text and "event: document.ready" in text
         assert json.loads(uuid.uuid4().hex and "{}") == {}
+
+
+class TestDocumentWording:
+    """DT-6.7: "the document" is searched as the document's own kind; the lawyer's words are kept as typed."""
+
+    def test_the_search_names_the_kind_and_the_answer_keeps_the_question(self, api: Api) -> None:  # type: ignore[type-arg]
+        matter = api.create_matter("Specimen")
+        write_sample("specimen_policy.pdf", api.samples)
+        api.ingest(matter["id"], "specimen_policy.pdf")
+        turn = api.ask(api.new_chat(matter["id"]), "When is the premium due in the document?")
+        with api.database.read() as db:
+            from sqlalchemy import text
+
+            row = db.execute(text("SELECT rewritten_query, sub_queries_json FROM retrieval_traces")).one()
+        assert row[0] == "When is the premium due in the document?"
+        assert json.loads(row[1]) == [
+            "When is the premium due in the document?",
+            "When is the premium due in the policy?",
+        ]
+        assert turn.answer["answer_state"] in {"found", "partial"}
+
+    def test_two_kinds_of_document_leave_the_question_alone(self, api: Api, smith: dict) -> None:  # type: ignore[type-arg]
+        write_sample("specimen_policy.pdf", api.samples)
+        api.ingest(smith["id"], "specimen_policy.pdf")
+        api.ask(api.new_chat(smith["id"]), "When is the premium due in the document?")
+        with api.database.read() as db:
+            from sqlalchemy import text
+
+            row = db.execute(text("SELECT sub_queries_json FROM retrieval_traces ORDER BY id DESC")).scalar()
+        assert json.loads(row) == ["When is the premium due in the document?"]

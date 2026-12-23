@@ -125,6 +125,7 @@ def test_sniff_by_bytes_not_extension(samples_dir: Path, tmp_path: Path) -> None
         "exhibit_b_invoices.pdf": "pdf",
         "rivera_lease.txt": "txt",
         "smith_msa_v3.pdf": "pdf",
+        "specimen_policy.pdf": "pdf",
     }
     fake = tmp_path / "invoice.pdf"
     fake.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\x00" * 100)

@@ -336,6 +336,59 @@ def client_email_eml() -> bytes:
     return bytes(msg)
 
 
+# A made-up homeowners policy (every name, address and number invented) for the wording tests of DT-6.7. Dates sit
+# in a declarations table (page 1) and in the conditions (page 2), as in a real policy. It is not in ORIGINS, so
+# the seed and the older golden sets leave it out.
+POLICY_PAGE1 = """
+<p style="font-size:9pt;color:#a00"><b>SPECIMEN - FICTIONAL TEST DOCUMENT.
+Every name, address and number is invented.</b></p>
+<h2>Example Mutual Home Insurance Company</h2>
+<h3>Homeowners Policy - Declarations Page</h3>
+<table border="1" cellpadding="4" style="border-collapse:collapse;font-size:10pt;width:100%">
+<tr><td><b>Policy number</b></td><td>EX-HO-000123</td></tr>
+<tr><td><b>Named insured</b></td><td>Jordan Sample</td></tr>
+<tr><td><b>Insured location</b></td><td>123 Example Lane, Springfield, ZZ 00000</td></tr>
+<tr><td><b>Policy period</b></td><td>From February 1, 2027 to February 1, 2028, 12:01 a.m. standard time</td></tr>
+<tr><td><b>Annual premium</b></td><td>$1,840.00, due by January 15, 2027</td></tr>
+<tr><td><b>Coverage A - Dwelling</b></td><td>$350,000</td></tr>
+<tr><td><b>Coverage C - Personal property</b></td><td>$175,000</td></tr>
+<tr><td><b>Deductible</b></td><td>$1,000 per occurrence</td></tr>
+<tr><td><b>Date issued</b></td><td>December 10, 2026</td></tr>
+</table>
+<p style="font-size:10pt">This declarations page, the policy form and any endorsements make up your policy.
+Read the conditions on the next page: several of them set deadlines that you must meet.</p>
+"""
+
+POLICY_PAGE2 = """
+<h3>Section I - Conditions</h3>
+<p style="font-size:10pt"><b>1. Duties after loss.</b> In case of a loss to covered property, you must give us
+prompt notice, and in any event no later than 60 days after the date of the loss. Notify the police within
+48 hours in case of theft.</p>
+<p style="font-size:10pt"><b>2. Proof of loss.</b> You must send us a signed, sworn proof of loss within 60 days
+after our request.</p>
+<p style="font-size:10pt"><b>3. Loss payment.</b> We will pay you within 30 days after we receive your proof of
+loss and reach agreement with you.</p>
+<p style="font-size:10pt"><b>4. Suit against us.</b> No action can be brought against us unless it is started
+within two years after the date of loss.</p>
+<h3>Section II - General conditions</h3>
+<p style="font-size:10pt"><b>5. Payment of premium.</b> If the premium is not paid by its due date, we allow a
+grace period of 15 days before the policy lapses.</p>
+<p style="font-size:10pt"><b>6. Cancellation.</b> We may cancel this policy for non-payment of premium by giving
+you at least 10 days' written notice. For any other reason we will give you at least 30 days' notice.</p>
+<p style="font-size:10pt"><b>7. Renewal.</b> We will mail a renewal offer at least 45 days before the end of the
+policy period.</p>
+"""
+
+
+def specimen_policy() -> bytes:
+    doc = pymupdf.open()
+    for html in (POLICY_PAGE1, POLICY_PAGE2):
+        page = doc.new_page(width=LETTER_W, height=LETTER_H)
+        page.insert_htmlbox(pymupdf.Rect(54, 54, 558, 738), html)
+    doc.set_metadata({"title": "Specimen homeowners policy (fictional)", "author": "LegalLens test"})
+    return doc.tobytes()
+
+
 GENERATORS: dict[str, Callable[[], bytes]] = {
     "smith_msa_v3.pdf": smith_msa,
     "acme_demand_letter_scanned.pdf": demand_letter_scanned,
@@ -344,6 +397,7 @@ GENERATORS: dict[str, Callable[[], bytes]] = {
     "email_from_acme_counsel.eml": email_eml,
     "email_from_smith_client.eml": client_email_eml,
     "rivera_lease.txt": lambda: LEASE.encode(),
+    "specimen_policy.pdf": specimen_policy,
 }
 
 

@@ -138,6 +138,10 @@ class RunServices(Protocol):
         """Of these documents, the ones that are uploaded law (opinions, statutes): {document_id: file name}."""
         ...
 
+    async def document_kind(self, document_ids: list[str] | None) -> str | None:
+        """The one kind ("policy", "agreement"...) that every document in scope is, or None (None scope = all)."""
+        ...
+
     async def start_summary(self, document_id: str, template: str, audience: str) -> tuple[str, str]: ...
 
     async def start_draft(
