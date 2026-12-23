@@ -1,7 +1,12 @@
 # Known vulnerabilities accepted for a stated reason, each with a date to look again. Read by scripts/osv_scan.sh.
-# An entry ends on its date and the scan fails again. None are accepted today.
+# An entry ends on its date and the scan fails again.
 #
 # [[IgnoredVulns]]
 # id = "GHSA-..."
 # effectiveUntil = 2027-01-01T00:00:00Z
 # reason = "why this is safe here, and what ends the exception"
+
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+effectiveUntil = 2027-01-23T00:00:00Z
+reason = "Pillow 13.0.0 ImageMath divide/modulo can crash on a crafted TIFF, but only when code runs an ImageMath divide or modulo; LegalLens never imports ImageMath (checked 2026-12-23), and documents are read in the sandboxed reader (DEC-118). No fixed version exists yet. Upgrade as soon as one is published; this exception ends on its date either way."
