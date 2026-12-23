@@ -18,6 +18,7 @@ from sqlalchemy.orm import Session
 from legallens.config import Settings
 from legallens.db.engine import Database
 from legallens.db.models import (
+    Chunk,
     Conversation,
     Document,
     Draft,
@@ -50,6 +51,7 @@ from legallens.orchestrator.base import (
     UsageEvent,
 )
 from legallens.schemas.chat import SendMessage
+from legallens.search.doc_kind import kind_of, shared_kind
 from legallens.search.hybrid import Hit, SearchResult, expand, hybrid_search
 from legallens.search.scope import resolve_scope
 from legallens.services import audit, drafts, events, matters, summaries
@@ -144,6 +146,27 @@ class BackendRunServices:
 
     async def rerank(self, query: str, hits: list[Hit], top_n: int) -> list[Hit]:
         return await anyio.to_thread.run_sync(self._rerank_sync, query, hits, top_n)
+
+    def _document_kind_sync(self, document_ids: list[str] | None) -> str | None:
+        with self.database.read() as db:
+            set_scope(db, self.matter_id)
+            query = select(Document).where(Document.status == "ready")
+            if document_ids is not None:
+                query = query.where(Document.id.in_(document_ids))
+            documents = db.execute(query).scalars().all()
+            kinds = []
+            for d in documents:
+                opening = db.execute(
+                    select(Chunk.text)
+                    .where(Chunk.document_id == d.id, Chunk.kind == "text")
+                    .order_by(Chunk.seq)
+                    .limit(3)
+                ).scalars()
+                kinds.append(kind_of(d.filename, " ".join(opening)))
+            return shared_kind(kinds)
+
+    async def document_kind(self, document_ids: list[str] | None) -> str | None:
+        return await anyio.to_thread.run_sync(self._document_kind_sync, document_ids)
 
     def _authority_documents_sync(self, document_ids: list[str]) -> dict[str, str]:
         from legallens.drafting.checks import looks_like_authority

@@ -1,7 +1,8 @@
 # LegalLens desktop mode: step by step
 
-> **Status:** Approved 2026-12-18. DT-0 to DT-6 done; the two native dialogs still need a try by hand (test checklist, section J).
-> DT-7 is for later.
+> **Status:** Approved 2026-12-18. DT-0 to DT-6.5 done; the two native dialogs still need a try by hand (test
+> checklist, section J). DT-6.6 is built and waits on its hand test (TC-48). DT-6.7 part A is built; part B is not
+> (the trial did not support it). DT-7 is for later.
 > IDs: `DT-<phase>.<n>`. Decisions: DEC-108 (one codebase, a mode switch), DEC-109 (Mac app, own window), DEC-110 (one
 > document folder), DEC-111 (local search models), DEC-112 (document text stays on the Mac), DEC-113 to DEC-115 (the DT-0 choices) in [IDEAS.md](IDEAS.md).
 
@@ -175,6 +176,137 @@ elsewhere, but the process still has the Mac user's own permissions. An OS-level
       Reviewed on Opus the same day: the restore test now runs in the app's own temporary folder (it writes the key
       there), a half-written copy is removed, an untested one is renamed `.unverified`, and the alert says not to quit.
       Still to do: rehearse in the window on a throwaway install (TC-48); a progress window (later).*
+- [ ] **DT-6.7 Ask finds answers worded differently from the document.** Found on 2026-12-21: on the owner's own
+      insurance policy, "What are the key dates and deadlines in the document?" said "Not found". Plan below, approved
+      2026-12-22. **Part A built (2026-12-23); part B not built, see "What the trial found".**
+
+### DT-6.7: the plan
+
+**What we found (2026-12-22).** A made-up homeowners policy on a throwaway install, read by Docling and answered by
+the local models (no Claude). The owner's document was not opened.
+
+| Question | Top score | Result |
+|---|---|---|
+| What are the key dates and deadlines in the document? | 0.043 | Not found |
+| What are the key dates and deadlines in this policy? | 0.317 | Found: all 10 dates, every citation verified |
+| When does the policy period start and end? | 0.310 | Found |
+| When is the premium due? | 0.468 | Found |
+| What is the deadline to report a claim? | 0.041 | Not found; the policy says "notice of the loss" |
+| How long do I have to sue the insurer? | 0.027 | Not found; it says "no action can be brought against us" |
+
+The gate answers only when the reranker scores the best passage at 0.30 or more, or at 0.05 with a strong keyword
+match. For both questions about claims, search put the right passage first, and the score was too low for the gate.
+There are three causes:
+
+- "the document" is read as part of what to look for, and no passage talks about a document.
+- Everyday words score low against the policy's legal words.
+- The rewrite step runs only for follow-up questions, so nothing rephrased these.
+
+The gate was tuned on one contract ([GATE_BENCHMARK.md](GATE_BENCHMARK.md)). There, answerable questions scored 0.070
+to 0.990 and unanswerable ones scored at most 0.163.
+
+**Goal.** Questions like the three "Not found" ones above are answered with verified citations, and no question that
+should be "Not found" starts being answered.
+
+**Shape.** Two changes to Ask, shared by the web app and the Mac app (both orchestrators use the same `_retrieve`).
+The 0.30 threshold stays.
+
+- **A. Leave out words about the document itself when searching.** Phrases such as "in the document", "in this file",
+  "in the attachment" and "according to the document" are taken out of the text used to search, rerank and gate.
+  Nothing else is removed, so "Which document mentions the deposit?", "this policy" and "the agreement" are kept. The
+  answer model still reads the question as typed. The trial decides one more thing. When exactly one document is in
+  scope, its name may work better than removing the phrase: "in the specimen policy" instead of "in the document".
+- **B. A second try with rewordings, only after the gate says no.** The local model writes up to three rewordings in
+  the words a legal document would use ("notice of loss", "action against the insurer"). Each is searched and reranked
+  as today. The best score decides the gate, and that rewording's passages go to the answer model with the lawyer's own
+  question. Questions that pass the gate today never take this path, so their answers can't change. Only near-misses and
+  true "Not found" questions wait longer, about 3 to 5 seconds.
+  - A rewording that adds a number, date, amount or name the question doesn't have is dropped. That way a guessed answer
+    is never searched as if it were a fact.
+  - The rewordings are kept in the trace's `sub_queries`. That field already exists, so no migration is needed. They are
+    never logged (DEC-68).
+  - A new setting, `LEGALLENS_ASK_REWORDINGS`: 3 by default, 0 turns the second try off. The stub orchestrator uses no
+    model and stays as it is.
+  - **Mac app:** the rewordings come from Ollama, never from Claude, and `tests/security/test_desktop_outbound.py` must
+    stay green. **Web app with Claude on:** the question alone goes to Claude for rewording, about $0.0002 a time,
+    under the $5 cap.
+
+| Step | What | Done when |
+|---|---|---|
+| 6.7.1 | **Trial first.** A scratch script on a throwaway install, with the made-up policy and the Smith samples. Local models only, no code change | Reranker scores for each of the six questions above and the 10 unanswerable golden questions, in four forms: without the document words, with the document's name, with hand-written legal rewordings, and with the model's own rewordings. Time per rewording on the 3B model and on the 7B model |
+| 6.7.2 | The made-up policy goes into `samples/generate.py`, made in code like the other samples, so no document file enters Git. It gets its own golden set, `tests/slow/test_golden_policy.py`, which writes `GOLDEN_POLICY.md`. It reads the policy with Docling, as the Mac app does; the Smith golden set uses the fast converter | About 12 questions with an answer: the six above, plus more in everyday wording. About 6 that must stay "Not found", such as the flood deductible, the insurance agent, the owner's car, or arbitration. The policy sits in a matter of its own |
+| 6.7.3 | A: the search text, in `search/`, with unit tests | Only the listed phrases are removed. Document names, clause numbers and quoted text are kept |
+| 6.7.4 | B: the rewordings, the guard, the second try and the setting. `PROMPT_VERSION` becomes `ask-local-2` | Tests with a fake model show four things. The second try comes only after a "no". The best score decides. The guard drops added numbers and names. A model failure, or the setting at 0, behaves as today |
+| 6.7.5 | The checks below, then a hand test in the Mac app with the made-up policy | Every pass mark below is met |
+
+If the trial confirms the plan, the build goes ahead. If it doesn't, stop and decide again (see below).
+
+**Pass marks.** Each one is measured, none assumed.
+
+- `GOLDEN_SET.md`: no drop from `golden_baseline.json`. That means 27/27 correct, cited and verified, 10/10 "Not found"
+  and nothing invented. `scripts/release_gate.sh` passes.
+- `GOLDEN_POLICY.md`: the six questions above are answered with verified citations. Every "Not found" question stays
+  "Not found", and nothing is invented.
+- `GATE_BENCHMARK.md`, rerun with the second try: the highest score for a question with no answer stays well under 0.30.
+  Today it is 0.163.
+- `GOLDEN_REAL_IOWA.md` and `GOLDEN_REAL.md`: no drop.
+- The average time per golden question rises by 5 seconds at most. Today it is 22.5 s; the new time is written down.
+
+**Risks.**
+
+- **More answers can mean more wrong answers.** A rewording can lift a question that should be "Not found" over the
+  gate. Four things guard against that:
+  - the guard on rewordings;
+  - the "Not found" questions in both golden sets;
+  - the answer model's own "Not found";
+  - the check that every quote appears word for word in the passage.
+
+  If the trial shows rewordings lifting those questions near 0.30, stop.
+- **Speed and memory.** This Mac has 16 GB and was already swapping. Loading the 3B model alongside the 7B can push
+  one of them out of memory. The trial times both. The 7B, which is already loaded to write the answer, may be the
+  better choice.
+- **A small model knows only common legal words.** Rewordings help only where the document uses common legal terms.
+  "Key dates in the whole policy" is better served by reading the whole document (C, below).
+- **Still few test documents:** one contract and one made-up policy.
+
+**If rewordings don't lift the scores.** Stop and choose. One fallback covers a top score between 0.05 and 0.30:
+let the answer model read the passages, and trust it when it says "Not found". That model reads the whole passage, so
+it may do better than rewordings. But every such question then costs a full answer run of about 20 seconds.
+
+**What the trial found (2026-12-22, `scratchpad` script, local models only).**
+
+- **A needs a word that matches the text, not just a removed phrase.** Taking out "in the document" left the score at
+  0.040. Saying "in the policy" gave 0.334, over the 0.30 gate.
+- **B did not work with the small local models.** The 3B model lifted 2 of 7 weak questions and the 7B model 1 of 7;
+  neither wrote the policy's own words ("notice of the loss", "action against us"). The 3B model also lifted a
+  question that must stay "Not found" ("Is my car covered under this policy?") to 0.905. Hand-written legal wordings
+  scored 0.94 to 0.99, so rewording could work with a better source. B is not built.
+- **The owner's choice (2026-12-23):** build A only, and the system finds the kind itself; the lawyer never says what
+  kind of document it is.
+
+**What was built (A).** `search/doc_kind.py` reads each document's kind from its file name, then its first 400
+characters (policy, agreement, lease, invoice, email, and so on). When every document in scope has the same kind,
+"the document" or "this file" is searched, reranked and gated as "the policy" (or that kind). Mixed or unknown kinds,
+and plural "documents", are left alone. The answer model and the saved question keep the lawyer's own words; the trace
+records both in `sub_queries`. The made-up policy is generated in code (`samples/generate.py`), with its own golden set
+(`tests/slow/test_golden_policy.py`, writes `GOLDEN_POLICY.md`). Results are in the build-history row for 23 Dec.
+
+**Result.** `GOLDEN_POLICY.md` (Docling, 7B answer model): the 5 required questions answered with verified
+citations, 6 of 6 "Not found" kept, 0 invented. The Smith golden set is unchanged: 27 of 27, 10 of 10, 0 invented, and
+`scripts/release_gate.py` passes.
+
+**Still open: five known gaps, written down in `GOLDEN_POLICY.md`.** Two causes, neither touched by A.
+- Everyday wording that shares no words with the policy: "report a claim" (0.041), "sue the insurer" (0.027), "extra
+  time if I pay late" (0.009).
+- Short table cells that the reranker ranks first but scores under the 0.30 gate: "How much is the deductible?" scores
+  0.23, and "important dates in this file" 0.09. A plain question the document answers is refused.
+
+Next options, each needing its own trial and go-ahead: let the answer model read the top passages when the score is
+between about 0.02 and 0.30 and trust its own "Not found" (risk: invented answers; the two golden sets would judge it),
+or Claude-written rewordings in General mode only (the question would leave the Mac, so it is a decision for the owner).
+
+**Later (C, not in this step).** Treat "key dates and deadlines" as a whole-document task: read every passage of a
+short document, or add a "Key dates" section to summaries.
 
 ### DT-6.5: the plan
 
@@ -228,4 +360,5 @@ how to package it and write out every step (DT-7.1 to DT-7.3).*
 
 ## Which model for which step
 
-Opus for DT-1.4, DT-2.2, DT-3.1, DT-3.2 and DT-6.3. Sonnet for the rest.
+Opus for DT-1.4, DT-2.2, DT-3.1, DT-3.2, DT-6.3 and the DT-6.7 plan. Sonnet for the rest, including the DT-6.7
+trial and build.

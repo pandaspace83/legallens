@@ -4,7 +4,7 @@
 
 | Model | Correct | Right document cited | All citations verified | Correct 'not found' | Invented answers | Avg per question |
 |---|---|---|---|---|---|---|
-| qwen2.5:7b-instruct | 27/27 | 27/27 | 27/27 | 10/10 | 0 | 22.5 s |
+| qwen2.5:7b-instruct | 27/27 | 27/27 | 27/27 | 10/10 | 0 | 19.1 s |
 
 ## Per question
 

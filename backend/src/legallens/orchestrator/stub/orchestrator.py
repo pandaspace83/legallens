@@ -25,6 +25,7 @@ from legallens.orchestrator.base import (
     UsageEvent,
 )
 from legallens.orchestrator.stub.router import draft_type_choice, route, summary_choice
+from legallens.search.doc_kind import name_the_document
 from legallens.search.fts import content_terms
 from legallens.search.hybrid import Hit
 from legallens.search.pinpoint import pinpoint
@@ -222,15 +223,17 @@ class StubOrchestrator:
 
     async def _retrieve(self, ctx: RunContext, question: str) -> AsyncIterator[OrchestratorEvent | Retrieval]:
         """Search, rerank and gate. Yields status events, then one Retrieval as the last item."""
-        terms = content_terms(question)
+        # "in the document" is said in the document's own word ("in the policy"): only what is searched changes.
+        searched = name_the_document(question, await ctx.services.document_kind(ctx.scope_document_ids))
+        terms = content_terms(searched)
         outside_law = bool(_OUTSIDE_LAW.search(ctx.content))
 
         yield StatusEvent("searching")
-        result = await ctx.services.search(question, ctx.scope_document_ids)
+        result = await ctx.services.search(searched, ctx.scope_document_ids)
 
         yield StatusEvent("reranking")
         reranked = await ctx.services.rerank(
-            question, result.hits, getattr(ctx.settings, "rerank_top_n", PASSAGES_TO_MODEL)
+            searched, result.hits, getattr(ctx.settings, "rerank_top_n", PASSAGES_TO_MODEL)
         )
         best = reranked[0] if reranked else None
         # Gate: the best share of the question's words found in any passage that matched on keywords.
@@ -252,7 +255,7 @@ class StubOrchestrator:
             gate_passed = best is not None and gate_score >= GATE_THRESHOLD
         trace = TraceEvent(
             rewritten_query=question,
-            sub_queries=[question],
+            sub_queries=list(dict.fromkeys([question, searched])),
             filters={"matter_id": ctx.matter_id, "document_ids": ctx.scope_document_ids, "fts_query": result.fts_query},
             bm25_hits=[[cid, round(score, 4)] for cid, score in result.bm25],
             vector_hits=[[cid, round(dist, 4)] for cid, dist in result.vector],
